@@ -12,8 +12,6 @@
       --muted: #6b7280;
       --primary: #1f4e79;
       --primary-2: #163a5a;
-      --accent: #0f766e;
-      --warn: #b45309;
       --danger: #b91c1c;
       --border: #e5e7eb;
     }
@@ -25,14 +23,14 @@
     .brand { font-weight: 700; font-size: 16px; padding: 0 10px 14px; border-bottom: 1px solid rgba(255,255,255,.15); margin-bottom: 8px; }
     .nav-btn { width: 100%; text-align: left; background: transparent; color: #e5eef7; border: 0; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
     .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,.16); color: #fff; font-weight: 600; }
-    .main { flex: 1; padding: 24px; max-width: 1180px; margin: 0 auto; width: 100%; }
+    .main { flex: 1; padding: 24px; max-width: 1220px; margin: 0 auto; width: 100%; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
     .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e0f2fe; color: #0369a1; }
     .badge.demo { background: #fef3c7; color: #92400e; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input, select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
     button { background: var(--primary); color: #fff; border: 0; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
     button:hover { background: var(--primary-2); }
     button.secondary { background: #e5e7eb; color: #111827; }
@@ -107,6 +105,9 @@
           <div id="userInfo" style="font-size:13px;color:var(--muted);"></div>
         </div>
         <div class="row-actions no-print">
+          <select id="adminSekolahSelect" class="admin-only hidden" style="min-width:190px;">
+            <option value="ALL">Semua Sekolah (Ringkasan)</option>
+          </select>
           <span id="connBadge" class="badge demo">Mode Demo</span>
           <button id="btnSync" class="secondary">Sinkronkan Sheets</button>
         </div>
@@ -115,7 +116,7 @@
       <!-- BERANDA -->
       <section id="page-beranda" class="page">
         <div class="grid">
-          <div class="card"><div style="font-size:12px;color:var(--muted);">Sekolah</div><strong id="kpiSekolah">-</strong></div>
+          <div class="card"><div style="font-size:12px;color:var(--muted);">Sekolah Aktif</div><strong id="kpiSekolah">-</strong></div>
           <div class="card"><div style="font-size:12px;color:var(--muted);">Semester / TA</div><strong id="kpiPeriode">-</strong></div>
           <div class="card"><div style="font-size:12px;color:var(--muted);">Jumlah Siswa</div><strong id="kpiSiswa">0</strong></div>
           <div class="card"><div style="font-size:12px;color:var(--muted);">TP di Bank Data</div><strong id="kpiBank">0</strong></div>
@@ -126,6 +127,7 @@
       <section id="page-sekolah" class="page hidden">
         <div class="card">
           <div class="grid">
+            <div><label>Sekolah ID</label><input id="skId" placeholder="SD-01" /></div>
             <div><label>Nama Sekolah</label><input id="skNama" /></div>
             <div><label>NPSN</label><input id="skNpsn" /></div>
             <div><label>Semester</label><select id="skSemester"><option>Ganjil</option><option>Genap</option></select></div>
@@ -141,7 +143,13 @@
       <section id="page-siswa" class="page hidden">
         <div class="card">
           <div class="grid">
-            <div><label>Kelas</label><input id="swKelas" placeholder="Kelas 4" /></div>
+            <div>
+              <label>Kelas</label>
+              <select id="swKelas">
+                <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+                <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+              </select>
+            </div>
             <div><label>NIS</label><input id="swNis" /></div>
             <div><label>NISN</label><input id="swNisn" /></div>
             <div><label>Nama Siswa</label><input id="swNama" /></div>
@@ -149,14 +157,29 @@
           <div style="margin-top:12px;"><button id="btnAddSiswa">Tambah / Simpan Siswa</button></div>
         </div>
         <div class="card">
-          <table><thead><tr><th>Kelas</th><th>NIS</th><th>NISN</th><th>Nama Siswa</th><th>Aksi</th></tr></thead><tbody id="tblSiswa"></tbody></table>
+          <div class="row-actions no-print" style="margin-bottom:10px;">
+            <label style="margin:0;">Filter Kelas:</label>
+            <select id="filterSiswaKelas" style="max-width:180px;">
+              <option value="Semua">Semua Kelas</option>
+              <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+              <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+            </select>
+          </div>
+          <table><thead><tr><th>Sekolah</th><th>Kelas</th><th>NIS</th><th>NISN</th><th>Nama Siswa</th><th>Aksi</th></tr></thead><tbody id="tblSiswa"></tbody></table>
         </div>
       </section>
 
       <!-- DATA MAPEL -->
       <section id="page-mapel" class="page hidden">
         <div class="card">
-          <p style="margin-top:0;color:var(--muted);font-size:13px;">Centang TP dari Bank Data Mapel yang dipakai di kelas Anda.</p>
+          <div class="row-actions no-print" style="margin-bottom:12px;">
+            <label style="margin:0;">Filter Kelas:</label>
+            <select id="filterMapelKelas" style="max-width:180px;">
+              <option value="Semua">Semua Kelas</option>
+              <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+              <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+            </select>
+          </div>
           <table><thead><tr><th>Pakai</th><th>Kelas</th><th>Mapel</th><th>Semester</th><th>Kode TP</th><th>Deskripsi TP</th></tr></thead><tbody id="tblMapelAktif"></tbody></table>
           <div style="margin-top:12px;"><button id="btnSaveMapelAktif">Simpan Mapel Aktif</button></div>
         </div>
@@ -166,6 +189,14 @@
       <section id="page-nilai" class="page hidden">
         <div class="card no-print">
           <div class="grid">
+            <div>
+              <label>Filter Kelas</label>
+              <select id="nilKelas">
+                <option value="Semua">Semua Kelas</option>
+                <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+                <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+              </select>
+            </div>
             <div><label>Pilih Siswa</label><select id="nilSiswa"></select></div>
             <div><label>Filter Semester</label><select id="nilSemester"><option value="Semua">Semua</option><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
             <div style="display:flex;align-items:flex-end;gap:12px;">
@@ -184,7 +215,12 @@
       <section id="page-diagnostik" class="page hidden">
         <div class="card no-print">
           <div class="row-actions">
-            <select id="diagSiswa" style="max-width:300px;"></select>
+            <select id="diagKelas" style="max-width:160px;">
+              <option value="Semua">Semua Kelas</option>
+              <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+              <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+            </select>
+            <select id="diagSiswa" style="max-width:280px;"></select>
             <select id="diagSemester" style="max-width:180px;">
               <option value="Semua">Semua Semester</option>
               <option value="Ganjil">Ganjil</option>
@@ -200,8 +236,13 @@
       <section id="page-raport" class="page hidden">
         <div class="card no-print">
           <div class="row-actions">
-            <select id="rapSiswa" style="max-width:300px;"></select>
-            <select id="rapJenis" style="max-width:180px;">
+            <select id="rapKelas" style="max-width:160px;">
+              <option value="Semua">Semua Kelas</option>
+              <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+              <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+            </select>
+            <select id="rapSiswa" style="max-width:280px;"></select>
+            <select id="rapJenis" style="max-width:170px;">
               <option value="STS">Raport STS</option>
               <option value="ASAS">Raport ASAS</option>
             </select>
@@ -215,7 +256,13 @@
       <section id="page-bank" class="page hidden">
         <div class="card">
           <div class="grid">
-            <div><label>Kelas</label><input id="bnKelas" placeholder="Kelas 4" /></div>
+            <div>
+              <label>Kelas</label>
+              <select id="bnKelas">
+                <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+                <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+              </select>
+            </div>
             <div><label>Mapel</label><input id="bnMapel" placeholder="Matematika" /></div>
             <div><label>Semester</label><select id="bnSemester"><option>Ganjil</option><option>Genap</option></select></div>
             <div><label>Kode TP</label><input id="bnKode" placeholder="MTK-4.1" /></div>
@@ -234,7 +281,14 @@
             <div><label>Password (kosongkan jika tidak diubah)</label><input id="usrPass" type="password" /></div>
             <div><label>Nama Guru</label><input id="usrGuru" /></div>
             <div><label>Sekolah ID</label><input id="usrSekolah" value="SD-01" /></div>
-            <div><label>Kelas</label><input id="usrKelas" value="Kelas 4" /></div>
+            <div>
+              <label>Kelas</label>
+              <select id="usrKelas">
+                <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
+                <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
+                <option>ALL</option>
+              </select>
+            </div>
             <div><label>Role</label><select id="usrRole"><option value="GURU">GURU</option><option value="ADMIN">ADMIN</option></select></div>
           </div>
           <div style="margin-top:12px;"><button id="btnSaveUser">Simpan Akun</button></div>
@@ -252,20 +306,21 @@
       getSavedSession, clearSession, isApiConfigured, loginApi,
       getBootstrapData, saveSekolahApi, upsertSiswaApi, deleteSiswaApi,
       saveMapelAktifApi, saveNilaiBatchApi, listUsersApi, upsertUserApi,
-      upsertBankMapelApi, deleteBankMapelApi
+      upsertBankMapelApi, deleteBankMapelApi, apiRequest
     } from './api.js';
 
     const state = {
       isDemo: false,
       session: null,
+      selectedSekolahId: '',
       users: [],
       data: {
         bank_mapel: [
           { bank_id: 'BNK-1', jenjang_kelas: 'Kelas 4', mapel: 'Matematika', semester: 'Ganjil', kode_tp: 'MTK-4.1', deskripsi_tp: 'Peserta didik mampu membaca dan menulis bilangan cacah sampai 10.000' },
           { bank_id: 'BNK-2', jenjang_kelas: 'Kelas 4', mapel: 'IPAS', semester: 'Ganjil', kode_tp: 'IPAS-4.1', deskripsi_tp: 'Peserta didik mampu mengidentifikasi bagian tumbuhan dan fungsinya' }
         ],
-        sekolah: [{ sekolah_id: 'SD-01', nama_sekolah: 'SD Negeri Contoh 1', npsn: '10101010', semester: 'Ganjil', tahun_ajaran: '2026/2027', kepala_sekolah: 'Kepala Sekolah', wali_kelas: 'Wali Kelas' }],
-        siswa: [{ siswa_id: 'SIS-1', sekolah_id: 'SD-01', kelas: 'Kelas 4', nis: '101', nisn: '001', nama_siswa: 'Adrianus' }],
+        sekolah: [],
+        siswa: [],
         mapel_aktif: [],
         nilai_tp: []
       }
@@ -279,6 +334,30 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
     };
+
+    function isAdmin() {
+      return String(state.session?.user?.role || '').toUpperCase() === 'ADMIN';
+    }
+
+    function activeSekolahId() {
+      if (!isAdmin()) return String(state.session?.user?.sekolah_id || '').trim();
+      return state.selectedSekolahId === 'ALL' ? '' : String(state.selectedSekolahId || '').trim();
+    }
+
+    function getActiveSekolah() {
+      const id = activeSekolahId();
+      if (!id) return state.data.sekolah[0] || { sekolah_id: 'ALL', nama_sekolah: 'Semua Sekolah' };
+      return state.data.sekolah.find(s => String(s.sekolah_id) === id)
+        || { sekolah_id: id, nama_sekolah: id, semester: 'Ganjil', tahun_ajaran: '2026/2027' };
+    }
+
+    function hitungPredikat(avg) {
+      if (avg === null || avg === undefined || Number.isNaN(avg)) return '-';
+      if (avg >= 81) return 'Sangat Baik';
+      if (avg >= 71) return 'Baik';
+      if (avg >= 61) return 'Cukup';
+      return 'Perlu Bimbingan';
+    }
 
     function setConnBadge() {
       const b = $('connBadge');
@@ -296,20 +375,33 @@
       $('appView').classList.remove('hidden');
       const u = state.session.user;
       $('userInfo').textContent = `${u.nama_guru} (${u.role}) • ${u.sekolah_id} • ${u.kelas}`;
-      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', u.role !== 'ADMIN'));
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
+      if (!isAdmin()) state.selectedSekolahId = String(u.sekolah_id || '');
       setConnBadge();
       renderAll();
     }
 
     async function syncFromServer() {
       if (state.isDemo) { renderAll(); return; }
-      const res = await getBootstrapData();
+      const targetSekolah = isAdmin() ? (state.selectedSekolahId || 'ALL') : (state.session.user.sekolah_id || '');
+      const res = await getBootstrapData(targetSekolah);
       state.data = { ...state.data, ...res.data };
-      if (state.session.user.role === 'ADMIN') {
+      if (isAdmin()) {
         try { const uRes = await listUsersApi(); state.users = uRes.users || []; } catch (_) {}
       }
       renderAll();
       toast('Data tersinkron dengan Google Sheets.');
+    }
+
+    function renderAdminSekolahOptions() {
+      if (!isAdmin()) return;
+      const sel = $('adminSekolahSelect');
+      const ids = new Set(state.data.sekolah.map(s => String(s.sekolah_id)).filter(Boolean));
+      state.users.forEach(u => { if (u.sekolah_id && u.sekolah_id !== 'ALL') ids.add(String(u.sekolah_id)); });
+      const prev = state.selectedSekolahId || 'ALL';
+      sel.innerHTML = `<option value="ALL">Semua Sekolah (Ringkasan)</option>` +
+        [...ids].sort().map(id => `<option value="${id}">${id}</option>`).join('');
+      sel.value = [...ids, 'ALL'].includes(prev) ? prev : 'ALL';
     }
 
     function bersihkanNarasi(deskripsi) {
@@ -319,16 +411,21 @@
     }
 
     function renderAll() {
-      const sk = state.data.sekolah[0] || {};
-      $('kpiSekolah').textContent = sk.nama_sekolah || '-';
+      renderAdminSekolahOptions();
+      const sk = getActiveSekolah();
+      const id = activeSekolahId();
+      const siswaScoped = id ? state.data.siswa.filter(s => String(s.sekolah_id) === id) : state.data.siswa;
+
+      $('kpiSekolah').textContent = sk.nama_sekolah || id || 'Semua Sekolah';
       $('kpiPeriode').textContent = `${sk.semester || '-'} / ${sk.tahun_ajaran || '-'}`;
-      $('kpiSiswa').textContent = state.data.siswa.length;
+      $('kpiSiswa').textContent = siswaScoped.length;
       $('kpiBank').textContent = state.data.bank_mapel.length;
 
+      $('skId').value = id || sk.sekolah_id || (!isAdmin() ? state.session.user.sekolah_id : 'SD-01');
       $('skNama').value = sk.nama_sekolah || '';
       $('skNpsn').value = sk.npsn || '';
       $('skSemester').value = sk.semester || 'Ganjil';
-      $('skTa').value = sk.tahun_ajaran || '';
+      $('skTa').value = sk.tahun_ajaran || '2026/2027';
       $('skKs').value = sk.kepala_sekolah || '';
       $('skWali').value = sk.wali_kelas || '';
 
@@ -343,44 +440,65 @@
     }
 
     function renderSiswa() {
-      $('tblSiswa').innerHTML = state.data.siswa.map(s => `
+      const id = activeSekolahId();
+      const kelasFilter = $('filterSiswaKelas').value;
+      const list = state.data.siswa.filter(s =>
+        (!id || String(s.sekolah_id) === id) &&
+        (kelasFilter === 'Semua' || String(s.kelas) === kelasFilter)
+      );
+      $('tblSiswa').innerHTML = list.map(s => `
         <tr>
-          <td>${s.kelas}</td><td>${s.nis}</td><td>${s.nisn}</td><td>${s.nama_siswa}</td>
+          <td>${s.sekolah_id}</td><td>${s.kelas}</td><td>${s.nis}</td><td>${s.nisn}</td><td>${s.nama_siswa}</td>
           <td><button class="danger" onclick="window.__delSiswa('${s.siswa_id}')">Hapus</button></td>
-        </tr>`).join('') || '<tr><td colspan="5">Belum ada siswa.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="6">Belum ada siswa.</td></tr>';
     }
 
     function aktifBankIds() {
-      const activeRows = state.data.mapel_aktif.filter(m => String(m.aktif).toUpperCase() !== 'FALSE');
+      const id = activeSekolahId();
+      const activeRows = state.data.mapel_aktif.filter(m =>
+        (!id || String(m.sekolah_id) === id) && String(m.aktif).toUpperCase() !== 'FALSE'
+      );
       return activeRows.length ? new Set(activeRows.map(m => m.bank_id)) : new Set(state.data.bank_mapel.map(b => b.bank_id));
     }
 
     function renderMapelAktif() {
+      const kelasFilter = $('filterMapelKelas').value;
       const setAktif = aktifBankIds();
-      $('tblMapelAktif').innerHTML = state.data.bank_mapel.map(b => `
+      const list = state.data.bank_mapel.filter(b => kelasFilter === 'Semua' || String(b.jenjang_kelas) === kelasFilter);
+      $('tblMapelAktif').innerHTML = list.map(b => `
         <tr>
           <td><input type="checkbox" class="chk-mapel" data-id="${b.bank_id}" ${setAktif.has(b.bank_id) ? 'checked' : ''} /></td>
           <td>${b.jenjang_kelas}</td><td>${b.mapel}</td><td>${b.semester}</td><td>${b.kode_tp}</td><td>${b.deskripsi_tp}</td>
-        </tr>`).join('');
+        </tr>`).join('') || '<tr><td colspan="6">Belum ada TP.</td></tr>';
     }
 
     function fillSelect(id, items, valKey, labelKey) {
       const el = $(id);
       const prev = el.value;
-      el.innerHTML = items.map(x => `<option value="${x[valKey]}">${x[labelKey]}</option>`).join('');
+      el.innerHTML = items.map(x => `<option value="${x[valKey]}">${x[labelKey]} (${x.kelas || ''})</option>`).join('');
       if (prev && items.some(x => String(x[valKey]) === prev)) el.value = prev;
     }
 
-    function renderNilaiSelectors() {
-      fillSelect('nilSiswa', state.data.siswa, 'siswa_id', 'nama_siswa');
-      fillSelect('diagSiswa', state.data.siswa, 'siswa_id', 'nama_siswa');
-      fillSelect('rapSiswa', state.data.siswa, 'siswa_id', 'nama_siswa');
+    function scopedSiswaByKelas(kelas) {
+      const id = activeSekolahId();
+      return state.data.siswa.filter(s =>
+        (!id || String(s.sekolah_id) === id) &&
+        (!kelas || kelas === 'Semua' || String(s.kelas) === kelas)
+      );
     }
 
-    function getTpDipakai(semester = 'Semua') {
+    function renderNilaiSelectors() {
+      fillSelect('nilSiswa', scopedSiswaByKelas($('nilKelas').value), 'siswa_id', 'nama_siswa');
+      fillSelect('diagSiswa', scopedSiswaByKelas($('diagKelas').value), 'siswa_id', 'nama_siswa');
+      fillSelect('rapSiswa', scopedSiswaByKelas($('rapKelas').value), 'siswa_id', 'nama_siswa');
+    }
+
+    function getTpDipakai(semester = 'Semua', kelas = 'Semua') {
       const setAktif = aktifBankIds();
       return state.data.bank_mapel.filter(b =>
-        setAktif.has(b.bank_id) && (semester === 'Semua' || b.semester === semester)
+        setAktif.has(b.bank_id) &&
+        (semester === 'Semua' || b.semester === semester) &&
+        (!kelas || kelas === 'Semua' || String(b.jenjang_kelas) === kelas)
       );
     }
 
@@ -394,30 +512,31 @@
 
     function renderNilaiTable() {
       const siswaId = $('nilSiswa').value;
+      const sw = state.data.siswa.find(s => String(s.siswa_id) === String(siswaId));
       const sem = $('nilSemester').value;
       const lockSts = !$('unlockSts').checked;
       const lockAsas = !$('unlockAsas').checked;
-      const tps = getTpDipakai(sem);
+      const tps = getTpDipakai(sem, sw?.kelas || $('nilKelas').value);
 
       $('tblNilai').innerHTML = tps.map(tp => {
         const n = findNilai(siswaId, tp.kode_tp, tp.semester);
         const disSts = lockSts && n.nilai_sts !== '' && n.nilai_sts !== undefined;
         const disAsas = lockAsas && n.nilai_asas !== '' && n.nilai_asas !== undefined;
         return `
-          <tr data-kode="${tp.kode_tp}" data-mapel="${tp.mapel}" data-sem="${tp.semester}">
+          <tr data-kode="${tp.kode_tp}" data-mapel="${tp.mapel}" data-sem="${tp.semester}" data-sekolah="${sw?.sekolah_id || activeSekolahId()}">
             <td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td>
             <td><input type="number" min="0" max="100" class="v-h" value="${n.nilai_harian ?? ''}" /></td>
             <td><input type="number" min="0" max="100" class="v-sts" value="${n.nilai_sts ?? ''}" ${disSts ? 'disabled' : ''} /></td>
             <td><input type="number" min="0" max="100" class="v-asas" value="${n.nilai_asas ?? ''}" ${disAsas ? 'disabled' : ''} /></td>
           </tr>`;
-      }).join('') || '<tr><td colspan="6">Pilih/aktifkan TP pada menu Data Mapel.</td></tr>';
+      }).join('') || '<tr><td colspan="6">Pilih siswa & aktifkan TP pada menu Data Mapel.</td></tr>';
     }
 
     function renderDiagnostik() {
-      const sk = state.data.sekolah[0] || {};
-      const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('diagSiswa').value)) || state.data.siswa[0] || {};
+      const sk = getActiveSekolah();
+      const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('diagSiswa').value)) || {};
       const sem = $('diagSemester').value;
-      const tps = getTpDipakai(sem);
+      const tps = getTpDipakai(sem, sw.kelas || $('diagKelas').value);
 
       const byMapel = {};
       const intervensi = [];
@@ -442,9 +561,9 @@
       });
 
       const rows1 = Object.entries(byMapel).map(([mapel, m]) => {
-        const avg = m.cnt ? (m.sum / m.cnt).toFixed(1) : '-';
-        const pred = avg === '-' ? '-' : avg >= 81 ? 'Sangat Baik' : avg >= 71 ? 'Baik' : avg >= 61 ? 'Cukup' : 'Perlu Bimbingan';
-        return `<tr><td>${mapel}</td><td>${m.jml}</td><td>${m.b1}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.b4}</td><td>${avg}</td><td>${pred}</td></tr>`;
+        const avgNum = m.cnt ? (m.sum / m.cnt) : null;
+        const avgStr = avgNum === null ? '-' : avgNum.toFixed(1);
+        return `<tr><td>${mapel}</td><td>${m.jml}</td><td>${m.b1}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.b4}</td><td>${avgStr}</td><td>${hitungPredikat(avgNum)}</td></tr>`;
       }).join('');
 
       $('diagPrintArea').innerHTML = `
@@ -461,13 +580,13 @@
     }
 
     function renderRaport() {
-      const sk = state.data.sekolah[0] || {};
-      const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('rapSiswa').value)) || state.data.siswa[0] || {};
+      const sk = getActiveSekolah();
+      const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('rapSiswa').value)) || {};
       const jenis = $('rapJenis').value;
       const key = jenis === 'STS' ? 'nilai_sts' : 'nilai_asas';
 
       const mapelScores = {};
-      getTpDipakai('Semua').forEach(tp => {
+      getTpDipakai('Semua', sw.kelas || $('rapKelas').value).forEach(tp => {
         const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester);
         const v = Number(n[key]);
         if (n[key] !== '' && n[key] !== undefined && !Number.isNaN(v)) {
@@ -477,8 +596,8 @@
       });
 
       const rows = Object.entries(mapelScores).map(([mapel, arr]) => {
-        const avg = (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
-        return `<tr><td>${mapel}</td><td>${avg}</td></tr>`;
+        const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+        return `<tr><td>${mapel}</td><td>${avg.toFixed(1)}</td><td>${hitungPredikat(avg)}</td></tr>`;
       }).join('');
 
       $('rapPrintArea').innerHTML = `
@@ -487,7 +606,7 @@
           ${sk.nama_sekolah || '-'} • ${sk.semester || '-'} • TA ${sk.tahun_ajaran || '-'}<br/>
           Nama: <b>${sw.nama_siswa || '-'}</b> • Kelas: <b>${sw.kelas || '-'}</b>
         </div>
-        <table><thead><tr><th>Mata Pelajaran</th><th>Nilai ${jenis}</th></tr></thead><tbody>${rows || '<tr><td colspan="2">Belum ada nilai.</td></tr>'}</tbody></table>
+        <table><thead><tr><th>Mata Pelajaran</th><th>Nilai ${jenis}</th><th>Predikat</th></tr></thead><tbody>${rows || '<tr><td colspan="3">Belum ada nilai.</td></tr>'}</tbody></table>
       `;
     }
 
@@ -528,6 +647,7 @@
         if (!isApiConfigured()) throw new Error('URL Web App belum diatur. Klik Mode Demo atau isi URL GAS.');
         state.isDemo = false;
         state.session = await loginApi($('loginUser').value, $('loginPass').value);
+        state.selectedSekolahId = isAdmin() ? 'ALL' : String(state.session.user.sekolah_id || '');
         showApp();
         await syncFromServer();
       } catch (err) {
@@ -537,7 +657,9 @@
 
     $('btnDemo').addEventListener('click', () => {
       state.isDemo = true;
-      state.session = { user: { username: 'demo_guru', nama_guru: 'Guru Demo', role: 'ADMIN', sekolah_id: 'SD-01', kelas: 'Kelas 4' } };
+      state.session = { user: { username: 'demo_admin', nama_guru: 'Admin Demo', role: 'ADMIN', sekolah_id: 'ALL', kelas: 'ALL' } };
+      state.data.sekolah = [{ sekolah_id: 'SD-01', nama_sekolah: 'SD Negeri Demo 1', npsn: '10101010', semester: 'Ganjil', tahun_ajaran: '2026/2027', kepala_sekolah: 'Kepsek', wali_kelas: 'Wali' }];
+      state.data.siswa = [{ siswa_id: 'SIS-1', sekolah_id: 'SD-01', kelas: 'Kelas 4', nis: '101', nisn: '001', nama_siswa: 'Adrianus' }];
       showApp();
       toast('Masuk Mode Demo.');
     });
@@ -547,12 +669,20 @@
       location.reload();
     });
 
+    $('adminSekolahSelect').addEventListener('change', async (e) => {
+      state.selectedSekolahId = e.target.value;
+      if (!state.isDemo) await syncFromServer().catch(err => toast(err.message));
+      else renderAll();
+    });
+
     $('btnSync').addEventListener('click', () => syncFromServer().catch(e => toast(e.message)));
 
     // Simpan Sekolah
     $('btnSaveSekolah').addEventListener('click', async () => {
+      const sekolahId = isAdmin() ? $('skId').value.trim() : state.session.user.sekolah_id;
+      if (!sekolahId) return toast('Sekolah ID wajib diisi.');
       const sk = {
-        sekolah_id: state.session.user.sekolah_id || 'SD-01',
+        sekolah_id: sekolahId,
         nama_sekolah: $('skNama').value,
         npsn: $('skNpsn').value,
         semester: $('skSemester').value,
@@ -560,18 +690,23 @@
         kepala_sekolah: $('skKs').value,
         wali_kelas: $('skWali').value
       };
-      state.data.sekolah = [sk];
+      const idx = state.data.sekolah.findIndex(s => String(s.sekolah_id) === sekolahId);
+      if (idx >= 0) state.data.sekolah[idx] = sk;
+      else state.data.sekolah.push(sk);
       if (!state.isDemo) await saveSekolahApi(sk);
+      state.selectedSekolahId = sekolahId;
       renderAll();
       toast('Data sekolah tersimpan.');
     });
 
     // Siswa
+    $('filterSiswaKelas').addEventListener('change', renderSiswa);
     $('btnAddSiswa').addEventListener('click', async () => {
+      const sekolahId = activeSekolahId() || (isAdmin() ? ($('skId').value.trim() || 'SD-01') : state.session.user.sekolah_id);
       const item = {
         siswa_id: 'SIS-' + Date.now(),
-        sekolah_id: state.session.user.sekolah_id || 'SD-01',
-        kelas: $('swKelas').value || state.session.user.kelas || 'Kelas 4',
+        sekolah_id: sekolahId,
+        kelas: $('swKelas').value,
         nis: $('swNis').value,
         nisn: $('swNisn').value,
         nama_siswa: $('swNama').value
@@ -592,11 +727,14 @@
     };
 
     // Mapel Aktif
+    $('filterMapelKelas').addEventListener('change', renderMapelAktif);
     $('btnSaveMapelAktif').addEventListener('click', async () => {
+      const sekolahId = activeSekolahId() || 'SD-01';
+      const kelasFilter = $('filterMapelKelas').value;
       const items = [...document.querySelectorAll('.chk-mapel')].map(chk => {
         const b = state.data.bank_mapel.find(x => x.bank_id === chk.dataset.id);
         return {
-          sekolah_id: state.session.user.sekolah_id || 'SD-01',
+          sekolah_id: sekolahId,
           kelas: b.jenjang_kelas,
           semester: b.semester,
           bank_id: b.bank_id,
@@ -604,19 +742,30 @@
           aktif: chk.checked
         };
       });
-      state.data.mapel_aktif = items;
-      if (!state.isDemo) await saveMapelAktifApi(items);
+      if (!state.isDemo) await apiRequest('saveMapelAktif', { items, sekolah_id: sekolahId, kelas: kelasFilter });
+      state.data.mapel_aktif = state.data.mapel_aktif.filter(m =>
+        !(String(m.sekolah_id) === sekolahId && (kelasFilter === 'Semua' || String(m.kelas) === kelasFilter))
+      ).concat(items);
       renderAll();
       toast('Mapel aktif tersimpan.');
     });
 
     // Nilai
-    ['nilSiswa', 'nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
+    ['nilKelas', 'nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        if (id === 'nilKelas') renderNilaiSelectors();
+        renderNilaiTable();
+      });
+    });
+    $('nilSiswa').addEventListener('change', renderNilaiTable);
+
     $('btnSaveNilai').addEventListener('click', async () => {
       const siswaId = $('nilSiswa').value;
+      const unlockSts = $('unlockSts').checked;
+      const unlockAsas = $('unlockAsas').checked;
       const rows = [...document.querySelectorAll('#tblNilai tr[data-kode]')];
       const items = rows.map(tr => ({
-        sekolah_id: state.session.user.sekolah_id || 'SD-01',
+        sekolah_id: tr.dataset.sekolah || activeSekolahId(),
         siswa_id: siswaId,
         kode_tp: tr.dataset.kode,
         mapel: tr.dataset.mapel,
@@ -625,26 +774,32 @@
         nilai_sts: tr.querySelector('.v-sts').value,
         nilai_asas: tr.querySelector('.v-asas').value
       }));
-      items.forEach(it => {
-        const idx = state.data.nilai_tp.findIndex(n => String(n.siswa_id) === String(it.siswa_id) && n.kode_tp === it.kode_tp);
-        if (idx >= 0) state.data.nilai_tp[idx] = { ...state.data.nilai_tp[idx], ...it };
-        else state.data.nilai_tp.push(it);
-      });
-      if (!state.isDemo) await saveNilaiBatchApi(items);
-      renderDiagnostik();
-      renderRaport();
+      if (!state.isDemo) {
+        await apiRequest('saveNilaiBatch', { items, unlock_sts: unlockSts, unlock_asas: unlockAsas });
+        await syncFromServer();
+      } else {
+        items.forEach(it => {
+          const idx = state.data.nilai_tp.findIndex(n => String(n.siswa_id) === String(it.siswa_id) && n.kode_tp === it.kode_tp);
+          if (idx >= 0) state.data.nilai_tp[idx] = { ...state.data.nilai_tp[idx], ...it };
+          else state.data.nilai_tp.push(it);
+        });
+        renderDiagnostik();
+        renderRaport();
+      }
       toast(`Tersimpan ${items.length} baris nilai.`);
     });
 
     // Diagnostik & Raport
+    $('diagKelas').addEventListener('change', () => { renderNilaiSelectors(); renderDiagnostik(); });
     ['diagSiswa', 'diagSemester'].forEach(id => $(id).addEventListener('change', renderDiagnostik));
+    $('rapKelas').addEventListener('change', () => { renderNilaiSelectors(); renderRaport(); });
     ['rapSiswa', 'rapJenis'].forEach(id => $(id).addEventListener('change', renderRaport));
 
     // Admin Bank Data
     $('btnAddBank').addEventListener('click', async () => {
       const item = {
         bank_id: 'BNK-' + Date.now(),
-        jenjang_kelas: $('bnKelas').value || 'Kelas 4',
+        jenjang_kelas: $('bnKelas').value,
         mapel: $('bnMapel').value,
         semester: $('bnSemester').value,
         kode_tp: $('bnKode').value,
@@ -691,6 +846,7 @@
     const saved = getSavedSession();
     if (saved && saved.token && saved.user) {
       state.session = saved;
+      state.selectedSekolahId = String(saved.user.role || '').toUpperCase() === 'ADMIN' ? 'ALL' : String(saved.user.sekolah_id || '');
       showApp();
       syncFromServer().catch(() => {
         clearSession();
