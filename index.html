@@ -117,6 +117,10 @@
         <div class="row-actions">
           <select id="adminSekolahSelect" class="admin-only hidden" style="min-width:190px;"><option value="ALL">Semua Sekolah (Ringkasan)</option></select>
           <span id="connBadge" class="badge demo">Mode Demo</span>
+          <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);cursor:pointer;">
+            <input type="checkbox" id="autoSyncToggle" checked style="width:auto;" />
+            Auto-Sync Sheets
+          </label>
           <button id="btnSync" class="secondary">Sinkronkan Sheets</button>
         </div>
       </div>
@@ -329,6 +333,15 @@
       data: { bank_mapel: [], sekolah: [], siswa: [], mapel_aktif: [], nilai_tp: [] }
     };
 
+    const syncEngine = {
+      timer: null,
+      pollTimer: null,
+      queue: [],
+      flushing: false,
+      lastVersion: '',
+      storageKey: () => `sipenilaian_sync_queue_${state.session?.user?.username || 'guest'}`
+    };
+
     const $ = (id) => document.getElementById(id);
     const toast = (msg) => {
       const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
@@ -414,24 +427,103 @@
       return true;
     }
 
-    function hitungPredikat(avg) {
-      if (avg === null || avg === undefined || Number.isNaN(avg)) return '-';
-      if (avg >= 81) return 'Sangat Baik';
-      if (avg >= 71) return 'Baik';
-      if (avg >= 61) return 'Cukup';
-      return 'Perlu Bimbingan';
-    }
-
     function bersihkanNarasi(deskripsi) {
       let s = String(deskripsi || '').trim().replace(/\.+$/g, '');
       s = s.replace(/^peserta didik\s+(mampu|dapat|bisa)\s+/i, '');
       return s.charAt(0).toLowerCase() + s.slice(1);
     }
 
-    function setConnBadge() {
+    function setConnBadge(customText, isWarn = false) {
       const b = $('connBadge');
+      if (customText) {
+        b.textContent = customText;
+        b.className = isWarn ? 'badge demo' : 'badge';
+        return;
+      }
       b.textContent = state.isDemo ? 'Mode Demo (Lokal)' : 'Terhubung Sheets';
       b.className = state.isDemo ? 'badge demo' : 'badge';
+    }
+
+    function loadQueue() {
+      try {
+        const raw = localStorage.getItem(syncEngine.storageKey());
+        syncEngine.queue = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        syncEngine.queue = [];
+      }
+    }
+
+    function saveQueue() {
+      try {
+        localStorage.setItem(syncEngine.storageKey(), JSON.stringify(syncEngine.queue));
+      } catch (_) {}
+    }
+
+    function isEditingNilai() {
+      const active = document.activeElement;
+      return Boolean(active && active.closest('#tblNilai'));
+    }
+
+    function enqueueSync(taskKey, action, payload, delayMs = 900) {
+      if (state.isDemo) return;
+      loadQueue();
+      const idx = syncEngine.queue.findIndex(q => q.taskKey === taskKey);
+      const item = { taskKey, action, payload, ts: Date.now() };
+      if (idx >= 0) syncEngine.queue[idx] = item;
+      else syncEngine.queue.push(item);
+      saveQueue();
+
+      clearTimeout(syncEngine.timer);
+      syncEngine.timer = setTimeout(() => flushSyncQueue(), delayMs);
+    }
+
+    async function flushSyncQueue() {
+      if (state.isDemo || syncEngine.flushing) return;
+      loadQueue();
+      if (!syncEngine.queue.length) return;
+
+      syncEngine.flushing = true;
+      setConnBadge('Menyimpan...', false);
+
+      try {
+        while (syncEngine.queue.length) {
+          const current = syncEngine.queue[0];
+          await apiRequest(current.action, current.payload);
+          syncEngine.queue.shift();
+          saveQueue();
+        }
+        setConnBadge('Terhubung Sheets', false);
+        toast('Perubahan tersimpan otomatis ke Google Sheets.');
+      } catch (err) {
+        setConnBadge('Antrean Offline', true);
+        console.warn('Auto-sync tertunda:', err.message);
+      } finally {
+        syncEngine.flushing = false;
+      }
+    }
+
+    function startAutoPolling(intervalMs = 90000) {
+      stopAutoPolling();
+      syncEngine.pollTimer = setInterval(async () => {
+        if (state.isDemo || !$('autoSyncToggle')?.checked) return;
+        if (document.hidden || syncEngine.flushing || syncEngine.queue.length || isEditingNilai()) return;
+
+        try {
+          const targetSekolah = isAdmin() ? (state.selectedSekolahId || 'ALL') : (state.session.user.sekolah_id || '');
+          const res = await getBootstrapData(targetSekolah);
+          if (res.data_version && res.data_version !== syncEngine.lastVersion) {
+            syncEngine.lastVersion = res.data_version;
+            state.data = { ...state.data, ...res.data };
+            renderAll();
+            toast('Data terbaru ditarik otomatis dari Google Sheets.');
+          }
+        } catch (_) {}
+      }, intervalMs);
+    }
+
+    function stopAutoPolling() {
+      clearInterval(syncEngine.pollTimer);
+      syncEngine.pollTimer = null;
     }
 
     function showApp() {
@@ -449,11 +541,15 @@
       if (state.isDemo) { renderAll(); return; }
       const targetSekolah = isAdmin() ? (state.selectedSekolahId || 'ALL') : (state.session.user.sekolah_id || '');
       const res = await getBootstrapData(targetSekolah);
+      syncEngine.lastVersion = res.data_version || '';
       state.data = { ...state.data, ...res.data };
       if (isAdmin()) {
         try { const uRes = await listUsersApi(); state.users = uRes.users || []; } catch (_) {}
       }
       renderAll();
+      loadQueue();
+      if (syncEngine.queue.length) flushSyncQueue();
+      startAutoPolling();
       toast('Data tersinkron dengan Google Sheets.');
     }
 
@@ -871,15 +967,31 @@
 
     $('btnDemo').addEventListener('click', () => {
       state.isDemo = true;
+      stopAutoPolling();
       state.session = { user: { username: 'demo', nama_guru: 'Admin Demo', role: 'ADMIN', sekolah_id: 'ALL', kelas: 'ALL' } };
       state.data.sekolah = [{ sekolah_id: '60302113', nama_sekolah: 'SD YPPK KALI WET', npsn: '60302113', semester: 'Ganjil', tahun_ajaran: '2026/2027', kepala_sekolah: 'Stefanus Kamonggop, S. Pd', wali_kelas: 'Diana Elce Wodon, S. Pd' }];
       state.data.siswa = [{ siswa_id: 'SYPPKWET-01', sekolah_id: '60302113', kelas: '4 B', nis: '3002', nisn: '3164381821', nama_siswa: 'Adrianus Awunim' }];
       showApp(); toast('Masuk Mode Demo.');
     });
 
-    $('btnLogout').addEventListener('click', () => { clearSession(); location.reload(); });
-    $('adminSekolahSelect').addEventListener('change', async (e) => { state.selectedSekolahId = e.target.value; if (!state.isDemo) await syncFromServer().catch(err => toast(err.message)); else renderAll(); });
+    $('btnLogout').addEventListener('click', () => { stopAutoPolling(); clearSession(); location.reload(); });
+    $('adminSekolahSelect').addEventListener('change', async (e) => {
+      state.selectedSekolahId = e.target.value;
+      if (!state.isDemo) await syncFromServer().catch(err => toast(err.message));
+      else renderAll();
+    });
     $('btnSync').addEventListener('click', () => syncFromServer().catch(e => toast(e.message)));
+
+    $('autoSyncToggle').addEventListener('change', () => {
+      if ($('autoSyncToggle').checked && !state.isDemo) {
+        flushSyncQueue();
+        startAutoPolling();
+        toast('Auto-Sync Sheets diaktifkan.');
+      } else {
+        stopAutoPolling();
+        toast('Auto-Sync Sheets dijeda.');
+      }
+    });
 
     $('btnSaveSekolah').addEventListener('click', async () => {
       const sekolahId = isAdmin() ? $('skId').value.trim() : state.session.user.sekolah_id;
@@ -887,8 +999,13 @@
       const sk = { sekolah_id: sekolahId, nama_sekolah: $('skNama').value, npsn: $('skNpsn').value, semester: $('skSemester').value, tahun_ajaran: $('skTa').value, kepala_sekolah: $('skKs').value, wali_kelas: $('skWali').value };
       const idx = state.data.sekolah.findIndex(s => String(s.sekolah_id).trim() === sekolahId);
       if (idx >= 0) state.data.sekolah[idx] = sk; else state.data.sekolah.push(sk);
-      if (!state.isDemo) await saveSekolahApi(sk);
-      state.selectedSekolahId = sekolahId; renderAll(); toast('Data sekolah tersimpan.');
+      state.selectedSekolahId = sekolahId;
+      renderAll();
+      if (!state.isDemo) {
+        if ($('autoSyncToggle').checked) enqueueSync(`sekolah_${sekolahId}`, 'saveSekolah', { sekolah: sk }, 200);
+        else await saveSekolahApi(sk);
+      }
+      toast('Data sekolah tersimpan.');
     });
 
     $('filterSiswaKelas').addEventListener('change', () => {
@@ -904,12 +1021,24 @@
       const item = { siswa_id: 'SIS-' + Date.now(), sekolah_id: sekolahId, kelas: formatKelasRombel($('swKelasTingkat').value, $('swRombel').value), nis: $('swNis').value, nisn: $('swNisn').value, nama_siswa: $('swNama').value };
       if (!item.nama_siswa) return toast('Nama siswa wajib diisi.');
       state.data.siswa.push(item);
-      if (!state.isDemo) await upsertSiswaApi(item);
       $('swNama').value = ''; $('swNis').value = ''; $('swNisn').value = '';
-      renderAll(); toast('Siswa tersimpan.');
+      renderAll();
+      if (!state.isDemo) {
+        if ($('autoSyncToggle').checked) enqueueSync(`siswa_${item.siswa_id}`, 'upsertSiswa', { siswa: item }, 200);
+        else await upsertSiswaApi(item);
+      }
+      toast('Siswa tersimpan.');
     });
 
-    window.__delSiswa = async (id) => { state.data.siswa = state.data.siswa.filter(s => s.siswa_id !== id); if (!state.isDemo) await deleteSiswaApi(id); renderAll(); toast('Siswa dihapus.'); };
+    window.__delSiswa = async (id) => {
+      state.data.siswa = state.data.siswa.filter(s => s.siswa_id !== id);
+      renderAll();
+      if (!state.isDemo) {
+        if ($('autoSyncToggle').checked) enqueueSync(`del_siswa_${id}`, 'deleteSiswa', { siswa_id: id }, 200);
+        else await deleteSiswaApi(id);
+      }
+      toast('Siswa dihapus.');
+    };
 
     $('filterMapelKelas').addEventListener('change', renderMapelAktif);
     $('btnSaveMapelAktif').addEventListener('click', async () => {
@@ -919,9 +1048,16 @@
         const b = state.data.bank_mapel.find(x => x.bank_id === chk.dataset.id);
         return { sekolah_id: sekolahId, kelas: b.jenjang_kelas, semester: b.semester, bank_id: b.bank_id, mapel: b.mapel, aktif: chk.checked };
       });
-      if (!state.isDemo) await apiRequest('saveMapelAktif', { items, sekolah_id: sekolahId, kelas: kelasFilter });
-      state.data.mapel_aktif = state.data.mapel_aktif.filter(m => !(String(m.sekolah_id).trim() === sekolahId && (kelasFilter === 'Semua' || matchKelasRombel(m.kelas, kelasFilter, 'Semua')))).concat(items);
-      renderAll(); toast('Mapel aktif tersimpan.');
+      state.data.mapel_aktif = state.data.mapel_aktif
+        .filter(m => !(String(m.sekolah_id).trim() === sekolahId && (kelasFilter === 'Semua' || matchKelasRombel(m.kelas, kelasFilter, 'Semua'))))
+        .concat(items);
+      renderAll();
+      if (!state.isDemo) {
+        const payload = { items, sekolah_id: sekolahId, kelas: kelasFilter };
+        if ($('autoSyncToggle').checked) enqueueSync(`mapel_${sekolahId}_${kelasFilter}`, 'saveMapelAktif', payload, 300);
+        else await apiRequest('saveMapelAktif', payload);
+      }
+      toast('Mapel aktif tersimpan.');
     });
 
     function wireCascadingPair(kelasId, rombelId, siswaId, renderFn) {
@@ -942,17 +1078,47 @@
     ['nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
     $('nilSiswa').addEventListener('change', renderNilaiTable);
 
-    $('btnSaveNilai').addEventListener('click', async () => {
+    function collectNilaiItems() {
       const siswaId = $('nilSiswa').value;
-      const items = [...document.querySelectorAll('#tblNilai tr[data-kode]')].map(tr => ({
-        sekolah_id: tr.dataset.sekolah || activeSekolahId(), siswa_id: siswaId, kode_tp: tr.dataset.kode, mapel: tr.dataset.mapel, semester: tr.dataset.sem,
-        nilai_harian: tr.querySelector('.v-h').value, nilai_sts: tr.querySelector('.v-sts').value, nilai_asas: tr.querySelector('.v-asas').value
-      }));
+      if (!siswaId) return null;
+      return {
+        siswaId,
+        items: [...document.querySelectorAll('#tblNilai tr[data-kode]')].map(tr => ({
+          sekolah_id: tr.dataset.sekolah || activeSekolahId(),
+          siswa_id: siswaId,
+          kode_tp: tr.dataset.kode,
+          mapel: tr.dataset.mapel,
+          semester: tr.dataset.sem,
+          nilai_harian: tr.querySelector('.v-h').value,
+          nilai_sts: tr.querySelector('.v-sts').value,
+          nilai_asas: tr.querySelector('.v-asas').value
+        }))
+      };
+    }
+
+    $('tblNilai').addEventListener('input', () => {
+      if (state.isDemo || !$('autoSyncToggle').checked) return;
+      const packed = collectNilaiItems();
+      if (!packed || !packed.items.length) return;
+      enqueueSync(`nilai_${packed.siswaId}`, 'saveNilaiBatch', {
+        items: packed.items,
+        unlock_sts: $('unlockSts').checked,
+        unlock_asas: $('unlockAsas').checked
+      }, 1800);
+    });
+
+    $('btnSaveNilai').addEventListener('click', async () => {
+      const packed = collectNilaiItems();
+      if (!packed) return;
       if (!state.isDemo) {
-        await apiRequest('saveNilaiBatch', { items, unlock_sts: $('unlockSts').checked, unlock_asas: $('unlockAsas').checked });
+        await apiRequest('saveNilaiBatch', {
+          items: packed.items,
+          unlock_sts: $('unlockSts').checked,
+          unlock_asas: $('unlockAsas').checked
+        });
         await syncFromServer();
       }
-      toast(`Tersimpan ${items.length} baris nilai.`);
+      toast(`Tersimpan ${packed.items.length} baris nilai.`);
     });
 
     wireCascadingPair('diagKelas', 'diagRombel', 'diagSiswa', renderDiagnostik);
@@ -965,18 +1131,42 @@
       const item = { bank_id: 'BNK-' + Date.now(), jenjang_kelas: $('bnKelas').value, mapel: $('bnMapel').value, semester: $('bnSemester').value, kode_tp: $('bnKode').value, deskripsi_tp: $('bnDesk').value };
       if (!item.mapel || !item.deskripsi_tp) return toast('Mapel dan Deskripsi TP wajib diisi.');
       state.data.bank_mapel.push(item);
-      if (!state.isDemo) await upsertBankMapelApi(item);
-      $('bnKode').value = ''; $('bnDesk').value = ''; renderAll(); toast('TP tersimpan ke Bank Data.');
+      $('bnKode').value = ''; $('bnDesk').value = '';
+      renderAll();
+      if (!state.isDemo) {
+        if ($('autoSyncToggle').checked) enqueueSync(`bank_${item.bank_id}`, 'upsertBankMapel', { item }, 200);
+        else await upsertBankMapelApi(item);
+      }
+      toast('TP tersimpan ke Bank Data.');
     });
 
-    window.__delBank = async (id) => { state.data.bank_mapel = state.data.bank_mapel.filter(b => b.bank_id !== id); if (!state.isDemo) await deleteBankMapelApi(id); renderAll(); toast('TP dihapus.'); };
+    window.__delBank = async (id) => {
+      state.data.bank_mapel = state.data.bank_mapel.filter(b => b.bank_id !== id);
+      renderAll();
+      if (!state.isDemo) {
+        if ($('autoSyncToggle').checked) enqueueSync(`del_bank_${id}`, 'deleteBankMapel', { bank_id: id }, 200);
+        else await deleteBankMapelApi(id);
+      }
+      toast('TP dihapus.');
+    };
 
     $('btnSaveUser').addEventListener('click', async () => {
       const tingkat = $('usrKelasTingkat').value;
       const user = { username: $('usrName').value, password: $('usrPass').value, nama_guru: $('usrGuru').value, sekolah_id: $('usrSekolah').value, kelas: tingkat === 'ALL' ? 'ALL' : formatKelasRombel(tingkat, $('usrRombel').value), role: $('usrRole').value, status: 'AKTIF' };
       if (!user.username) return toast('Username wajib diisi.');
-      if (!state.isDemo) { await upsertUserApi(user); const res = await listUsersApi(); state.users = res.users || []; renderUsers(); }
-      $('usrPass').value = ''; toast('Akun tersimpan.');
+      if (!state.isDemo) {
+        await upsertUserApi(user);
+        const res = await listUsersApi();
+        state.users = res.users || [];
+        renderUsers();
+      }
+      $('usrPass').value = '';
+      toast('Akun tersimpan.');
+    });
+
+    window.addEventListener('online', () => { if (!state.isDemo && $('autoSyncToggle').checked) flushSyncQueue(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !state.isDemo && $('autoSyncToggle').checked) flushSyncQueue();
     });
 
     const saved = getSavedSession();
