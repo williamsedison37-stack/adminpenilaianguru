@@ -7,13 +7,13 @@
   <style>
     :root {
       --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
-      --navy: #1e4b7a; --navy-2: #153659; --navy-3: #2b6cb0; --danger: #b91c1c; --border: #e2e8f0;
+      --navy: #1e4b7a; --navy-2: #153659; --danger: #b91c1c; --border: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Calibri, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
     .hidden { display: none !important; }
 
-    /* ===== LOGIN (GAMBAR 1) ===== */
+    /* ===== LOGIN ===== */
     .login-wrap {
       min-height: 100vh; display: grid; place-items: center; padding: 20px;
       background: radial-gradient(circle at top, #275d94 0%, #16375a 65%, #0f263f 100%);
@@ -37,7 +37,7 @@
     .gas-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: grid; place-items: center; z-index: 120; padding: 16px; }
     .gas-modal { width: 100%; max-width: 420px; background: #fff; border-radius: 12px; padding: 18px; }
 
-    /* ===== DASHBOARD (GAMBAR 3, 4, 5) ===== */
+    /* ===== DASHBOARD ===== */
     .app { display: flex; min-height: 100vh; }
     .sidebar { width: 252px; background: linear-gradient(180deg, #1d4976 0%, #153659 100%); color: #fff; padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
     .sb-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid rgba(255,255,255,.14); }
@@ -91,7 +91,10 @@
     button.danger { background: var(--danger); color: #fff; border: 0; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Tabel ber-scroll (maks. 5-10 baris agar tidak memanjang) */
+    .guide-list { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; color: #334155; }
+    .guide-list li { margin-bottom: 6px; }
+    .guide-note { background: #f8fafc; border-left: 4px solid var(--navy); padding: 10px 12px; border-radius: 8px; font-size: 13px; color: #334155; margin-top: 12px; }
+
     .table-scroll { max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
     table.ui-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.ui-table th, table.ui-table td { border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; padding: 9px 10px; text-align: left; vertical-align: middle; }
@@ -131,7 +134,7 @@
   </style>
 </head>
 <body>
-  <!-- LOGIN (GAMBAR 1) -->
+  <!-- LOGIN -->
   <section id="loginView" class="login-wrap">
     <div class="login-card">
       <div class="login-hero">
@@ -167,7 +170,7 @@
     </div>
   </div>
 
-  <!-- APP (GAMBAR 3, 4, 5) -->
+  <!-- APP -->
   <div id="appView" class="app hidden">
     <aside class="sidebar">
       <div class="sb-brand">
@@ -195,6 +198,7 @@
       <button class="nav-btn" data-page="nilai">📝 Input Nilai</button>
       <button class="nav-btn" data-page="diagnostik">📊 Rekap Diagnostik</button>
       <button class="nav-btn" data-page="raport">📄 Raport STS / ASAS</button>
+      <button class="nav-btn" data-page="panduan">❓ Panduan Guru</button>
 
       <div class="sb-sec admin-only hidden">Panel Admin (Server)</div>
       <button class="nav-btn admin-only hidden" data-page="bank">🗄️ Bank Data Mapel</button>
@@ -215,7 +219,8 @@
           <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);cursor:pointer;">
             <input type="checkbox" id="autoSyncToggle" checked style="width:auto;" /> Auto-Sync Sheets
           </label>
-          <button id="btnSync" class="secondary">Sinkronkan Sheets</button>
+          <button id="btnQuickHelp" type="button" class="secondary">Panduan</button>
+          <button id="btnSync" type="button" class="secondary">Sinkronkan Sheets</button>
         </div>
       </div>
 
@@ -227,7 +232,7 @@
             <div id="heroNama" style="font-size:24px;font-weight:700;margin:2px 0 6px;">Pengguna</div>
             <div id="heroMeta" style="font-size:13px;color:#e0f2fe;">Sekolah &bull; Kelas &bull; Semester &bull; TA</div>
           </div>
-          <button id="btnMulaiInput" class="welcome-btn">📝 Mulai Input Nilai</button>
+          <button id="btnMulaiInput" type="button" class="welcome-btn">📝 Mulai Input Nilai</button>
         </div>
 
         <div class="kpi-grid">
@@ -239,19 +244,19 @@
 
         <div style="font-size:14px;font-weight:700;margin-bottom:10px;">Menu Cepat</div>
         <div class="quick-grid">
-          <button class="quick-card" data-jump="sekolah"><div class="quick-ico">🏫</div><div><div style="font-weight:700;">Data Sekolah</div><div style="font-size:12px;color:var(--muted);">Atur sekolah, semester &amp; tapel</div></div></button>
-          <button class="quick-card" data-jump="siswa"><div class="quick-ico">👥</div><div><div style="font-weight:700;">Data Siswa</div><div style="font-size:12px;color:var(--muted);">Tambah, edit &amp; hapus siswa</div></div></button>
-          <button class="quick-card" data-jump="mapel"><div class="quick-ico">📘</div><div><div style="font-weight:700;">Data Mapel</div><div style="font-size:12px;color:var(--muted);">Pilih TP dari bank data master</div></div></button>
-          <button class="quick-card" data-jump="nilai"><div class="quick-ico">📝</div><div><div style="font-weight:700;">Input Nilai</div><div style="font-size:12px;color:var(--muted);">Nilai harian TP, STS &amp; ASAS</div></div></button>
-          <button class="quick-card" data-jump="diagnostik"><div class="quick-ico">📊</div><div><div style="font-weight:700;">Rekap Diagnostik</div><div style="font-size:12px;color:var(--muted);">Sebaran &amp; tindak lanjut siswa</div></div></button>
-          <button class="quick-card" data-jump="raport"><div class="quick-ico">📄</div><div><div style="font-weight:700;">Raport STS / ASAS</div><div style="font-size:12px;color:var(--muted);">Pratinjau &amp; cetak PDF raport</div></div></button>
+          <button type="button" class="quick-card" data-jump="sekolah"><div class="quick-ico">🏫</div><div><div style="font-weight:700;">Data Sekolah</div><div style="font-size:12px;color:var(--muted);">Atur sekolah, semester &amp; tapel</div></div></button>
+          <button type="button" class="quick-card" data-jump="siswa"><div class="quick-ico">👥</div><div><div style="font-weight:700;">Data Siswa</div><div style="font-size:12px;color:var(--muted);">Tambah, edit &amp; hapus siswa</div></div></button>
+          <button type="button" class="quick-card" data-jump="mapel"><div class="quick-ico">📘</div><div><div style="font-weight:700;">Data Mapel</div><div style="font-size:12px;color:var(--muted);">Pilih TP dari bank data master</div></div></button>
+          <button type="button" class="quick-card" data-jump="nilai"><div class="quick-ico">📝</div><div><div style="font-weight:700;">Input Nilai</div><div style="font-size:12px;color:var(--muted);">Nilai harian TP, STS &amp; ASAS</div></div></button>
+          <button type="button" class="quick-card" data-jump="diagnostik"><div class="quick-ico">📊</div><div><div style="font-weight:700;">Rekap Diagnostik</div><div style="font-size:12px;color:var(--muted);">Sebaran &amp; tindak lanjut siswa</div></div></button>
+          <button type="button" class="quick-card" data-jump="raport"><div class="quick-ico">📄</div><div><div style="font-weight:700;">Raport STS / ASAS</div><div style="font-size:12px;color:var(--muted);">Pratinjau &amp; cetak PDF raport</div></div></button>
         </div>
 
         <div class="admin-only hidden">
           <div style="font-size:14px;font-weight:700;margin-bottom:10px;">Akses Khusus Admin / Server</div>
           <div class="admin-grid">
-            <button class="quick-card" data-jump="bank"><div class="quick-ico">🗄️</div><div><div style="font-weight:700;">Kelola Bank Data Mapel</div><div id="adminBankCount" style="font-size:12px;color:var(--muted);">0 Tujuan Pembelajaran (TP) master</div></div></button>
-            <button class="quick-card" data-jump="users"><div class="quick-ico">🔑</div><div><div style="font-weight:700;">Kelola Akun Guru</div><div id="adminUserCount" style="font-size:12px;color:var(--muted);">0 akun pengguna terdaftar</div></div></button>
+            <button type="button" class="quick-card" data-jump="bank"><div class="quick-ico">🗄️</div><div><div style="font-weight:700;">Kelola Bank Data Mapel</div><div id="adminBankCount" style="font-size:12px;color:var(--muted);">0 Tujuan Pembelajaran (TP) master tersimpan</div></div></button>
+            <button type="button" class="quick-card" data-jump="users"><div class="quick-ico">🔑</div><div><div style="font-weight:700;">Kelola Akun Guru</div><div id="adminUserCount" style="font-size:12px;color:var(--muted);">0 akun pengguna terdaftar</div></div></button>
           </div>
         </div>
       </section>
@@ -272,7 +277,7 @@
             <div><label>NIP Wali Kelas</label><input id="skNipWali" /></div>
             <div><label>Tempat &amp; Tanggal Cetak</label><input id="skTempatTgl" /></div>
           </div>
-          <div style="margin-top:12px;"><button id="btnSaveSekolah" class="primary">Simpan Data Sekolah</button></div>
+          <div style="margin-top:12px;"><button id="btnSaveSekolah" type="button" class="primary">Simpan Data Sekolah</button></div>
         </div>
       </section>
 
@@ -286,7 +291,7 @@
             <div><label>NISN</label><input id="swNisn" /></div>
             <div><label>Nama Siswa</label><input id="swNama" /></div>
           </div>
-          <div style="margin-top:12px;"><button id="btnAddSiswa" class="primary">Tambah / Simpan Siswa</button></div>
+          <div style="margin-top:12px;"><button id="btnAddSiswa" type="button" class="primary">Tambah / Simpan Siswa</button></div>
         </div>
         <div class="card">
           <div class="row-actions" style="margin-bottom:10px;">
@@ -308,7 +313,7 @@
           <div class="table-scroll">
             <table class="ui-table"><thead><tr><th class="tbl-num">Pakai</th><th>Kelas</th><th>Mapel</th><th>Semester</th><th>Kode TP</th><th>Deskripsi TP</th></tr></thead><tbody id="tblMapelAktif"></tbody></table>
           </div>
-          <div style="margin-top:12px;"><button id="btnSaveMapelAktif" class="primary">Simpan Mapel Aktif</button></div>
+          <div style="margin-top:12px;"><button id="btnSaveMapelAktif" type="button" class="primary">Simpan Mapel Aktif</button></div>
         </div>
       </section>
 
@@ -333,7 +338,7 @@
               <tbody id="tblNilai"></tbody>
             </table>
           </div>
-          <div style="margin-top:12px;" class="no-print"><button id="btnSaveNilai" class="primary">Simpan Nilai</button></div>
+          <div style="margin-top:12px;" class="no-print"><button id="btnSaveNilai" type="button" class="primary">Simpan Nilai</button></div>
         </div>
       </section>
 
@@ -345,7 +350,7 @@
             <select id="diagRombel" style="max-width:155px;"></select>
             <select id="diagSiswa" style="max-width:260px;"></select>
             <select id="diagSemester" style="max-width:170px;"><option value="Semua">Semua Semester</option><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select>
-            <button class="primary" onclick="window.print()">Cetak / Simpan PDF</button>
+            <button type="button" class="primary" onclick="window.print()">Cetak / Simpan PDF</button>
           </div>
         </div>
         <div id="diagPrintArea" class="card"></div>
@@ -359,7 +364,7 @@
             <select id="rapRombel" style="max-width:150px;"></select>
             <select id="rapSiswa" style="max-width:250px;"></select>
             <select id="rapJenis" style="max-width:160px;"><option value="ASAS">Nilai Akhir (ASAS)</option><option value="STS">Nilai Tengah (STS)</option></select>
-            <button class="primary" onclick="window.print()">Cetak Raport PDF</button>
+            <button type="button" class="primary" onclick="window.print()">Cetak Raport PDF</button>
           </div>
           <details>
             <summary style="cursor:pointer;font-size:13px;font-weight:700;">Catatan Rapor (Kokurikuler, Ekskul, Absen, Wali Kelas)</summary>
@@ -378,6 +383,33 @@
         <div id="rapPrintArea" class="card"></div>
       </section>
 
+      <!-- PANDUAN GURU (TUTORIAL IN-APP) -->
+      <section id="page-panduan" class="page hidden">
+        <div class="card">
+          <h3 style="margin:0 0 6px;">Tutorial Penginputan untuk Guru</h3>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+            Panduan singkat di dalam aplikasi agar pengisian data sekolah, siswa, TP, dan nilai berjalan tertib dan tersinkron ke Google Sheets.
+          </p>
+          <div class="row-actions" style="margin-bottom:14px;">
+            <button type="button" class="primary" data-jump="sekolah">1. Data Sekolah</button>
+            <button type="button" class="secondary" data-jump="siswa">2. Data Siswa</button>
+            <button type="button" class="secondary" data-jump="mapel">3. Data Mapel</button>
+            <button type="button" class="secondary" data-jump="nilai">4. Input Nilai</button>
+          </div>
+          <ol class="guide-list">
+            <li><strong>Login &amp; Cek Identitas:</strong> Masuk dengan akun guru. Pastikan nama, sekolah, semester, dan tahun ajaran di <em>sidebar</em> serta banner Beranda sudah sesuai.</li>
+            <li><strong>Pilih Kelas &amp; Rombel dengan Tepat:</strong> Jika Anda mengampu lebih dari satu rombel, selalu cek filter <strong>Kelas</strong> dan <strong>Rombel</strong> sebelum menambah siswa atau membuka daftar nilai.</li>
+            <li><strong>Lengkapi Data Pendukung:</strong> Isi identitas pada <strong>Data Sekolah</strong>, tambahkan murid di <strong>Data Siswa</strong>, lalu centang <strong>Pakai</strong> pada TP di <strong>Data Mapel</strong> dan klik <strong>Simpan Mapel Aktif</strong>.</li>
+            <li><strong>Input Nilai Harian, STS &amp; ASAS:</strong> Buka <strong>Input Nilai</strong>, pilih siswa dan semester, lalu isi nilai pada tabel (<em>scroll</em> ke bawah jika TP banyak).</li>
+            <li><strong>Kunci &amp; Buka Kunci (Unlock) STS / ASAS:</strong> Nilai ujian yang sudah tersimpan terkunci otomatis. Centang <strong>Buka Kunci STS</strong> atau <strong>Buka Kunci ASAS</strong> hanya saat diperlukan (atau koordinasikan dengan Admin/Server jika dibatasi).</li>
+            <li><strong>Sinkronisasi &amp; Antrean Offline:</strong> Biarkan <strong>Auto-Sync Sheets</strong> aktif atau klik <strong>Simpan Nilai</strong>. Bila badge menampilkan <strong>Antrean Offline</strong>, lanjutkan input; data akan terkirim otomatis saat sinyal pulih.</li>
+          </ol>
+          <div class="guide-note">
+            <strong>Tips Cetak PDF:</strong> Gunakan orientasi <strong>Portrait</strong> dan kertas <strong>A4</strong>. Untuk cetak massal rapor/rekap, disarankan memakai browser laptop/komputer.
+          </div>
+        </div>
+      </section>
+
       <!-- BANK DATA MAPEL -->
       <section id="page-bank" class="page hidden">
         <div class="card">
@@ -388,7 +420,7 @@
             <div><label>Kode TP</label><input id="bnKode" /></div>
           </div>
           <div style="margin-top:8px;"><label>Deskripsi TP</label><input id="bnDesk" /></div>
-          <div style="margin-top:12px;"><button id="btnAddBank" class="primary">Simpan ke Bank Data</button></div>
+          <div style="margin-top:12px;"><button id="btnAddBank" type="button" class="primary">Simpan ke Bank Data</button></div>
         </div>
         <div class="card"><div class="table-scroll"><table class="ui-table"><thead><tr><th>Kelas</th><th>Mapel</th><th>Sem</th><th>Kode</th><th>Deskripsi</th><th>Aksi</th></tr></thead><tbody id="tblBank"></tbody></table></div></div>
       </section>
@@ -405,7 +437,7 @@
             <div><label>Rombel</label><select id="usrRombel"><option value="">Tanpa Rombel / ALL</option><option value="A">A</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option></select></div>
             <div><label>Role</label><select id="usrRole"><option value="GURU">GURU</option><option value="ADMIN">ADMIN</option></select></div>
           </div>
-          <div style="margin-top:12px;"><button id="btnSaveUser" class="primary">Simpan Akun</button></div>
+          <div style="margin-top:12px;"><button id="btnSaveUser" type="button" class="primary">Simpan Akun</button></div>
         </div>
         <div class="card"><div class="table-scroll"><table class="ui-table"><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Sekolah</th><th>Kelas</th><th>Status</th></tr></thead><tbody id="tblUsers"></tbody></table></div></div>
       </section>
@@ -600,7 +632,8 @@
       $('sbSekolah').textContent = sk.nama_sekolah || id || 'Semua Sekolah';
       $('sbSem').textContent = `Sem ${sk.semester || 'Ganjil'}`;
       $('sbTa').textContent = sk.tahun_ajaran || '2026/2027';
-      $('heroMeta').textContent = `${sk.nama_sekolah || 'Sekolah'} • ${state.session.user.kelas} • Semester ${sk.semester || 'Ganjil'} • ${sk.tahun_ajaran || '2026/2027'}`;
+      const kelasLabel = state.session.user.kelas && state.session.user.kelas !== 'ALL' ? `${state.session.user.kelas} • ` : '';
+      $('heroMeta').textContent = `${sk.nama_sekolah || 'Sekolah'} • ${kelasLabel}Semester ${sk.semester || 'Ganjil'} • ${sk.tahun_ajaran || '2026/2027'}`;
 
       $('kpiSiswa').textContent = siswaScoped.length;
       $('kpiMapel').textContent = activeMapels.size;
@@ -782,10 +815,10 @@
     function renderUsers() { $('tblUsers').innerHTML = state.users.map(u => `<tr><td>${u.username}</td><td>${u.nama_guru}</td><td>${u.role}</td><td>${u.sekolah_id}</td><td>${u.kelas}</td><td>${u.status}</td></tr>`).join(''); }
 
     document.querySelectorAll('.nav-btn[data-page]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
-    document.querySelectorAll('.quick-card[data-jump]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.jump)));
+    document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.jump)));
     $('btnMulaiInput').addEventListener('click', () => switchPage('nilai'));
+    $('btnQuickHelp').addEventListener('click', () => switchPage('panduan'));
 
-    // Shortcut tersembunyi untuk membuka pengaturan URL GAS (Ctrl+Shift+U)
     window.addEventListener('keydown', (e) => { if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'U') { $('apiUrlInput').value = getApiUrl(); $('gasModal').classList.remove('hidden'); } });
     $('btnCloseUrl').addEventListener('click', () => $('gasModal').classList.add('hidden'));
     $('btnSaveUrl').addEventListener('click', () => { setApiUrl($('apiUrlInput').value); $('gasModal').classList.add('hidden'); toast('URL Web App disimpan.'); });
