@@ -10,11 +10,15 @@ export function getSavedSession() {
 }
 
 export function saveSession(session) {
-  localStorage.setItem(APP_CONFIG.SESSION_STORAGE_KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(APP_CONFIG.SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch (_) {}
 }
 
 export function clearSession() {
-  localStorage.removeItem(APP_CONFIG.SESSION_STORAGE_KEY);
+  try {
+    localStorage.removeItem(APP_CONFIG.SESSION_STORAGE_KEY);
+  } catch (_) {}
 }
 
 export function isApiConfigured() {
@@ -23,12 +27,15 @@ export function isApiConfigured() {
 }
 
 export async function apiCall(apiUrl, action, payload = {}, token = '') {
+  if (!apiUrl) {
+    throw new Error('URL Web App GAS belum diatur (tekan Ctrl+Shift+U).');
+  }
   const body = { action, ...payload };
   if (token) body.token = token;
 
   const res = await fetch(apiUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // hindari preflight CORS GAS
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(body)
   });
 
