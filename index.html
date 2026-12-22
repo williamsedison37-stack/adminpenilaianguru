@@ -22,7 +22,7 @@
     .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e0f2fe; color: #0369a1; }
     .badge.demo { background: #fef3c7; color: #92400e; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
     button { background: var(--primary); color: #fff; border: 0; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -125,7 +125,20 @@
       <section id="page-siswa" class="page hidden">
         <div class="card">
           <div class="grid">
-            <div><label>Kelas / Rombel</label><input id="swKelas" list="rombelList" placeholder="contoh: 4 B atau Kelas 4" value="4 B" /></div>
+            <div>
+              <label>Kelas</label>
+              <select id="swKelasTingkat">
+                <option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3">Kelas 3</option>
+                <option value="4" selected>Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option>
+              </select>
+            </div>
+            <div>
+              <label>Rombel (opsional)</label>
+              <select id="swRombel">
+                <option value="">Tanpa Rombel</option>
+                <option value="A">A</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option>
+              </select>
+            </div>
             <div><label>NIS</label><input id="swNis" /></div>
             <div><label>NISN</label><input id="swNisn" /></div>
             <div><label>Nama Siswa</label><input id="swNama" /></div>
@@ -134,8 +147,10 @@
         </div>
         <div class="card">
           <div class="row-actions no-print" style="margin-bottom:10px;">
-            <label style="margin:0;">Filter Kelas / Rombel:</label>
-            <select id="filterSiswaKelas" style="max-width:220px;"></select>
+            <label style="margin:0;">Kelas:</label>
+            <select id="filterSiswaKelas" style="max-width:160px;"></select>
+            <label style="margin:0;">Rombel:</label>
+            <select id="filterSiswaRombel" style="max-width:160px;"></select>
           </div>
           <table><thead><tr><th>Sekolah</th><th>Kelas / Rombel</th><th>NIS</th><th>NISN</th><th>Nama Siswa</th><th>Aksi</th></tr></thead><tbody id="tblSiswa"></tbody></table>
         </div>
@@ -145,8 +160,9 @@
       <section id="page-mapel" class="page hidden">
         <div class="card">
           <div class="row-actions no-print" style="margin-bottom:12px;">
-            <label style="margin:0;">Filter Kelas / Rombel:</label>
-            <select id="filterMapelKelas" style="max-width:220px;"></select>
+            <label style="margin:0;">Kelas (Master TP):</label>
+            <select id="filterMapelKelas" style="max-width:180px;"></select>
+            <span style="font-size:12px;color:var(--muted);">Rombel A, B, C pada kelas yang sama otomatis memakai TP yang sama.</span>
           </div>
           <table><thead><tr><th>Pakai</th><th>Kelas</th><th>Mapel</th><th>Semester</th><th>Kode TP</th><th>Deskripsi TP</th></tr></thead><tbody id="tblMapelAktif"></tbody></table>
           <div style="margin-top:12px;"><button id="btnSaveMapelAktif">Simpan Mapel Aktif</button></div>
@@ -157,9 +173,10 @@
       <section id="page-nilai" class="page hidden">
         <div class="card no-print">
           <div class="grid">
-            <div><label>Filter Kelas / Rombel</label><select id="nilKelas"></select></div>
+            <div><label>Kelas</label><select id="nilKelas"></select></div>
+            <div><label>Rombel</label><select id="nilRombel"></select></div>
             <div><label>Pilih Siswa</label><select id="nilSiswa"></select></div>
-            <div><label>Filter Semester</label><select id="nilSemester"><option value="Semua">Semua</option><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
+            <div><label>Semester</label><select id="nilSemester"><option value="Semua">Semua</option><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
             <div style="display:flex;align-items:flex-end;gap:12px;">
               <label style="margin:0;"><input type="checkbox" id="unlockSts" style="width:auto;" /> Buka Kunci STS</label>
               <label style="margin:0;"><input type="checkbox" id="unlockAsas" style="width:auto;" /> Buka Kunci ASAS</label>
@@ -176,7 +193,8 @@
       <section id="page-diagnostik" class="page hidden">
         <div class="card no-print">
           <div class="row-actions">
-            <select id="diagKelas" style="max-width:200px;"></select>
+            <select id="diagKelas" style="max-width:160px;"></select>
+            <select id="diagRombel" style="max-width:160px;"></select>
             <select id="diagSiswa" style="max-width:280px;"></select>
             <select id="diagSemester" style="max-width:180px;">
               <option value="Semua">Semua Semester</option><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option>
@@ -191,7 +209,8 @@
       <section id="page-raport" class="page hidden">
         <div class="card no-print">
           <div class="row-actions">
-            <select id="rapKelas" style="max-width:200px;"></select>
+            <select id="rapKelas" style="max-width:160px;"></select>
+            <select id="rapRombel" style="max-width:160px;"></select>
             <select id="rapSiswa" style="max-width:280px;"></select>
             <select id="rapJenis" style="max-width:170px;">
               <option value="STS">Raport STS</option><option value="ASAS">Raport ASAS</option>
@@ -231,7 +250,21 @@
             <div><label>Password (kosongkan jika tidak diubah)</label><input id="usrPass" type="password" /></div>
             <div><label>Nama Guru</label><input id="usrGuru" /></div>
             <div><label>Sekolah ID</label><input id="usrSekolah" value="60302113" /></div>
-            <div><label>Kelas / Rombel</label><input id="usrKelas" list="rombelList" value="4 B" /></div>
+            <div>
+              <label>Kelas</label>
+              <select id="usrKelasTingkat">
+                <option value="ALL">ALL</option>
+                <option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3">Kelas 3</option>
+                <option value="4" selected>Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option>
+              </select>
+            </div>
+            <div>
+              <label>Rombel</label>
+              <select id="usrRombel">
+                <option value="">Tanpa Rombel / ALL</option>
+                <option value="A">A</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option>
+              </select>
+            </div>
             <div><label>Role</label><select id="usrRole"><option value="GURU">GURU</option><option value="ADMIN">ADMIN</option></select></div>
           </div>
           <div style="margin-top:12px;"><button id="btnSaveUser">Simpan Akun</button></div>
@@ -241,15 +274,6 @@
     </main>
   </div>
 
-  <datalist id="rombelList">
-    <option value="Kelas 1"></option><option value="1 A"></option><option value="1 B"></option>
-    <option value="Kelas 2"></option><option value="2 A"></option><option value="2 B"></option>
-    <option value="Kelas 3"></option><option value="3 A"></option><option value="3 B"></option>
-    <option value="Kelas 4"></option><option value="4 A"></option><option value="4 B"></option>
-    <option value="Kelas 5"></option><option value="5 A"></option><option value="5 B"></option>
-    <option value="Kelas 6"></option><option value="6 A"></option><option value="6 B"></option>
-  </datalist>
-
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
@@ -257,8 +281,7 @@
     import {
       getSavedSession, clearSession, isApiConfigured, loginApi,
       getBootstrapData, saveSekolahApi, upsertSiswaApi, deleteSiswaApi,
-      saveNilaiBatchApi, listUsersApi, upsertUserApi,
-      upsertBankMapelApi, deleteBankMapelApi, apiRequest
+      listUsersApi, upsertUserApi, upsertBankMapelApi, deleteBankMapelApi, apiRequest
     } from './api.js';
 
     const state = {
@@ -292,41 +315,58 @@
         || { sekolah_id: id, nama_sekolah: id, semester: 'Ganjil', tahun_ajaran: '2026/2027' };
     }
 
-    function extractGradeNumber(label) {
-      const m = String(label || '').match(/([1-6])/);
-      return m ? m[1] : '';
-    }
-
-    function normalizeKelasKey(label) {
+    function parseKelasRombel(label) {
       const raw = String(label || '').trim();
-      if (!raw || raw === 'Semua') return 'Semua';
-      const g = extractGradeNumber(raw);
-      if (!g) return raw;
-      const rombelMatch = raw.replace(/kelas/i, '').replace(new RegExp('^' + g), '').trim();
-      return rombelMatch ? `${g} ${rombelMatch.toUpperCase()}` : `Kelas ${g}`;
-    }
-
-    function matchKelasFilter(itemKelas, filterVal) {
-      const f = String(filterVal || 'Semua').trim();
-      if (!f || f === 'Semua') return true;
-      const itemStr = String(itemKelas || '').trim();
-      if (itemStr.toLowerCase() === f.toLowerCase()) return true;
-      const fGrade = extractGradeNumber(f);
-      const itemGrade = extractGradeNumber(itemStr);
-      if (f.toLowerCase().startsWith('kelas ') && f.length === 7 && fGrade) {
-        return itemGrade === fGrade;
+      const m = raw.match(/([1-6])/);
+      const grade = m ? m[1] : '';
+      let rombel = '';
+      if (grade) {
+        const rest = raw.replace(/kelas/i, '').replace(new RegExp('^' + grade), '').trim().toUpperCase();
+        rombel = rest;
       }
-      return normalizeKelasKey(itemStr) === normalizeKelasKey(f);
+      return { grade, rombel, raw };
     }
 
-    function buildKelasOptions(selectEl, extraItems = []) {
-      const base = ['Semua', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'];
-      const rombels = new Set(extraItems.map(x => String(x || '').trim()).filter(Boolean));
+    function formatKelasRombel(grade, rombel) {
+      const g = String(grade || '').trim();
+      const r = String(rombel || '').trim().toUpperCase();
+      if (!g) return r || 'Kelas 1';
+      return r ? `${g} ${r}` : `Kelas ${g}`;
+    }
+
+    function populateKelasSelect(selectEl, includeAll = true) {
       const prev = selectEl.value;
-      const opts = [...base, ...[...rombels].filter(r => !base.includes(r)).sort()];
-      selectEl.innerHTML = opts.map(o => `<option value="${o}">${o === 'Semua' ? 'Semua Kelas' : o}</option>`).join('');
-      if (prev && opts.includes(prev)) selectEl.value = prev;
+      const opts = [];
+      if (includeAll) opts.push(['Semua', 'Semua Kelas']);
+      for (let i = 1; i <= 6; i++) opts.push([String(i), `Kelas ${i}`]);
+      selectEl.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      if (prev && opts.some(([v]) => v === prev)) selectEl.value = prev;
+      else selectEl.value = includeAll ? 'Semua' : '4';
+    }
+
+    function populateRombelSelect(selectEl, gradeVal, siswaScoped) {
+      const prev = selectEl.value;
+      const found = new Set(['A', 'B', 'C', 'D']);
+      siswaScoped.forEach(s => {
+        const p = parseKelasRombel(s.kelas);
+        if ((!gradeVal || gradeVal === 'Semua' || p.grade === gradeVal) && p.rombel) {
+          found.add(p.rombel);
+        }
+      });
+      const opts = [['Semua', 'Semua Rombel'], ['NONE', 'Tanpa Rombel'], ...[...found].sort().map(r => [r, `Rombel ${r}`])];
+      selectEl.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+      if (prev && opts.some(([v]) => v === prev)) selectEl.value = prev;
       else selectEl.value = 'Semua';
+    }
+
+    function matchKelasRombel(itemKelas, gradeFilter, rombelFilter) {
+      const p = parseKelasRombel(itemKelas);
+      if (gradeFilter && gradeFilter !== 'Semua' && p.grade !== String(gradeFilter)) return false;
+      if (rombelFilter && rombelFilter !== 'Semua') {
+        if (rombelFilter === 'NONE') return !p.rombel;
+        return p.rombel === String(rombelFilter).toUpperCase();
+      }
+      return true;
     }
 
     function hitungPredikat(avg) {
@@ -389,11 +429,17 @@
       const sk = getActiveSekolah();
       const id = activeSekolahId();
       const siswaScoped = id ? state.data.siswa.filter(s => String(s.sekolah_id).trim() === id) : state.data.siswa;
-      const kelasList = siswaScoped.map(s => s.kelas);
 
-      ['filterSiswaKelas', 'filterMapelKelas', 'nilKelas', 'diagKelas', 'rapKelas'].forEach(elId => {
-        buildKelasOptions($(elId), kelasList);
-      });
+      populateKelasSelect($('filterSiswaKelas'), true);
+      populateKelasSelect($('filterMapelKelas'), true);
+      populateKelasSelect($('nilKelas'), true);
+      populateKelasSelect($('diagKelas'), true);
+      populateKelasSelect($('rapKelas'), true);
+
+      populateRombelSelect($('filterSiswaRombel'), $('filterSiswaKelas').value, siswaScoped);
+      populateRombelSelect($('nilRombel'), $('nilKelas').value, siswaScoped);
+      populateRombelSelect($('diagRombel'), $('diagKelas').value, siswaScoped);
+      populateRombelSelect($('rapRombel'), $('rapKelas').value, siswaScoped);
 
       $('kpiSekolah').textContent = sk.nama_sekolah || id || 'Semua Sekolah';
       $('kpiPeriode').textContent = `${sk.semester || '-'} / ${sk.tahun_ajaran || '-'}`;
@@ -420,10 +466,11 @@
 
     function renderSiswa() {
       const id = activeSekolahId();
-      const kelasFilter = $('filterSiswaKelas').value;
+      const g = $('filterSiswaKelas').value;
+      const r = $('filterSiswaRombel').value;
       const list = state.data.siswa.filter(s =>
         (!id || String(s.sekolah_id).trim() === id) &&
-        matchKelasFilter(s.kelas, kelasFilter)
+        matchKelasRombel(s.kelas, g, r)
       );
       $('tblSiswa').innerHTML = list.map(s => `
         <tr>
@@ -441,9 +488,9 @@
     }
 
     function renderMapelAktif() {
-      const kelasFilter = $('filterMapelKelas').value;
+      const g = $('filterMapelKelas').value;
       const setAktif = aktifBankIds();
-      const list = state.data.bank_mapel.filter(b => matchKelasFilter(b.jenjang_kelas, kelasFilter));
+      const list = state.data.bank_mapel.filter(b => matchKelasRombel(b.jenjang_kelas, g, 'Semua'));
       $('tblMapelAktif').innerHTML = list.map(b => `
         <tr>
           <td><input type="checkbox" class="chk-mapel" data-id="${b.bank_id}" ${setAktif.has(b.bank_id) ? 'checked' : ''} /></td>
@@ -458,26 +505,26 @@
       if (prev && items.some(x => String(x[valKey]) === prev)) el.value = prev;
     }
 
-    function scopedSiswaByKelas(kelas) {
+    function scopedSiswa(grade, rombel) {
       const id = activeSekolahId();
       return state.data.siswa.filter(s =>
         (!id || String(s.sekolah_id).trim() === id) &&
-        matchKelasFilter(s.kelas, kelas)
+        matchKelasRombel(s.kelas, grade, rombel)
       );
     }
 
     function renderNilaiSelectors() {
-      fillSelect('nilSiswa', scopedSiswaByKelas($('nilKelas').value), 'siswa_id', 'nama_siswa');
-      fillSelect('diagSiswa', scopedSiswaByKelas($('diagKelas').value), 'siswa_id', 'nama_siswa');
-      fillSelect('rapSiswa', scopedSiswaByKelas($('rapKelas').value), 'siswa_id', 'nama_siswa');
+      fillSelect('nilSiswa', scopedSiswa($('nilKelas').value, $('nilRombel').value), 'siswa_id', 'nama_siswa');
+      fillSelect('diagSiswa', scopedSiswa($('diagKelas').value, $('diagRombel').value), 'siswa_id', 'nama_siswa');
+      fillSelect('rapSiswa', scopedSiswa($('rapKelas').value, $('rapRombel').value), 'siswa_id', 'nama_siswa');
     }
 
-    function getTpDipakai(semester = 'Semua', kelas = 'Semua') {
+    function getTpDipakai(semester = 'Semua', grade = 'Semua') {
       const setAktif = aktifBankIds();
       return state.data.bank_mapel.filter(b =>
         setAktif.has(b.bank_id) &&
         (semester === 'Semua' || b.semester === semester) &&
-        matchKelasFilter(b.jenjang_kelas, kelas)
+        matchKelasRombel(b.jenjang_kelas, grade, 'Semua')
       );
     }
 
@@ -495,7 +542,8 @@
       const sem = $('nilSemester').value;
       const lockSts = !$('unlockSts').checked;
       const lockAsas = !$('unlockAsas').checked;
-      const tps = getTpDipakai(sem, sw?.kelas || $('nilKelas').value);
+      const grade = sw ? parseKelasRombel(sw.kelas).grade : $('nilKelas').value;
+      const tps = getTpDipakai(sem, grade);
 
       $('tblNilai').innerHTML = tps.map(tp => {
         const n = findNilai(siswaId, tp.kode_tp, tp.semester);
@@ -515,7 +563,8 @@
       const sk = getActiveSekolah();
       const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('diagSiswa').value)) || {};
       const sem = $('diagSemester').value;
-      const tps = getTpDipakai(sem, sw.kelas || $('diagKelas').value);
+      const grade = sw.kelas ? parseKelasRombel(sw.kelas).grade : $('diagKelas').value;
+      const tps = getTpDipakai(sem, grade);
       const byMapel = {};
       const intervensi = [];
 
@@ -555,9 +604,10 @@
       const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('rapSiswa').value)) || {};
       const jenis = $('rapJenis').value;
       const key = jenis === 'STS' ? 'nilai_sts' : 'nilai_asas';
+      const grade = sw.kelas ? parseKelasRombel(sw.kelas).grade : $('rapKelas').value;
       const mapelScores = {};
 
-      getTpDipakai('Semua', sw.kelas || $('rapKelas').value).forEach(tp => {
+      getTpDipakai('Semua', grade).forEach(tp => {
         const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester);
         const v = Number(n[key]);
         if (n[key] !== '' && n[key] !== undefined && !Number.isNaN(v)) {
@@ -654,11 +704,20 @@
       toast('Data sekolah tersimpan.');
     });
 
-    $('filterSiswaKelas').addEventListener('change', renderSiswa);
+    // Filter bertingkat Siswa
+    $('filterSiswaKelas').addEventListener('change', () => {
+      const id = activeSekolahId();
+      const siswaScoped = id ? state.data.siswa.filter(s => String(s.sekolah_id).trim() === id) : state.data.siswa;
+      populateRombelSelect($('filterSiswaRombel'), $('filterSiswaKelas').value, siswaScoped);
+      renderSiswa();
+    });
+    $('filterSiswaRombel').addEventListener('change', renderSiswa);
+
     $('btnAddSiswa').addEventListener('click', async () => {
       const sekolahId = activeSekolahId() || (isAdmin() ? ($('skId').value.trim() || '60302113') : state.session.user.sekolah_id);
+      const kelasStr = formatKelasRombel($('swKelasTingkat').value, $('swRombel').value);
       const item = {
-        siswa_id: 'SIS-' + Date.now(), sekolah_id: sekolahId, kelas: $('swKelas').value.trim() || 'Kelas 1',
+        siswa_id: 'SIS-' + Date.now(), sekolah_id: sekolahId, kelas: kelasStr,
         nis: $('swNis').value, nisn: $('swNisn').value, nama_siswa: $('swNama').value
       };
       if (!item.nama_siswa) return toast('Nama siswa wajib diisi.');
@@ -676,6 +735,7 @@
       toast('Siswa dihapus.');
     };
 
+    // Mapel Aktif
     $('filterMapelKelas').addEventListener('change', renderMapelAktif);
     $('btnSaveMapelAktif').addEventListener('click', async () => {
       const sekolahId = activeSekolahId() || '60302113';
@@ -686,18 +746,29 @@
       });
       if (!state.isDemo) await apiRequest('saveMapelAktif', { items, sekolah_id: sekolahId, kelas: kelasFilter });
       state.data.mapel_aktif = state.data.mapel_aktif.filter(m =>
-        !(String(m.sekolah_id).trim() === sekolahId && (kelasFilter === 'Semua' || matchKelasFilter(m.kelas, kelasFilter)))
+        !(String(m.sekolah_id).trim() === sekolahId && (kelasFilter === 'Semua' || matchKelasRombel(m.kelas, kelasFilter, 'Semua')))
       ).concat(items);
       renderAll();
       toast('Mapel aktif tersimpan.');
     });
 
-    ['nilKelas', 'nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => {
-      $(id).addEventListener('change', () => {
-        if (id === 'nilKelas') renderNilaiSelectors();
-        renderNilaiTable();
+    // Filter bertingkat Nilai, Diagnostik, Raport
+    function wireCascadingPair(kelasId, rombelId, renderFn) {
+      $(kelasId).addEventListener('change', () => {
+        const id = activeSekolahId();
+        const siswaScoped = id ? state.data.siswa.filter(s => String(s.sekolah_id).trim() === id) : state.data.siswa;
+        populateRombelSelect($(rombelId), $(kelasId).value, siswaScoped);
+        renderNilaiSelectors();
+        renderFn();
       });
-    });
+      $(rombelId).addEventListener('change', () => {
+        renderNilaiSelectors();
+        renderFn();
+      });
+    }
+
+    wireCascadingPair('nilKelas', 'nilRombel', renderNilaiTable);
+    ['nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
     $('nilSiswa').addEventListener('change', renderNilaiTable);
 
     $('btnSaveNilai').addEventListener('click', async () => {
@@ -718,9 +789,10 @@
       toast(`Tersimpan ${items.length} baris nilai.`);
     });
 
-    $('diagKelas').addEventListener('change', () => { renderNilaiSelectors(); renderDiagnostik(); });
+    wireCascadingPair('diagKelas', 'diagRombel', renderDiagnostik);
     ['diagSiswa', 'diagSemester'].forEach(id => $(id).addEventListener('change', renderDiagnostik));
-    $('rapKelas').addEventListener('change', () => { renderNilaiSelectors(); renderRaport(); });
+
+    wireCascadingPair('rapKelas', 'rapRombel', renderRaport);
     ['rapSiswa', 'rapJenis'].forEach(id => $(id).addEventListener('change', renderRaport));
 
     $('btnAddBank').addEventListener('click', async () => {
@@ -744,9 +816,11 @@
     };
 
     $('btnSaveUser').addEventListener('click', async () => {
+      const tingkat = $('usrKelasTingkat').value;
+      const kelasVal = tingkat === 'ALL' ? 'ALL' : formatKelasRombel(tingkat, $('usrRombel').value);
       const user = {
         username: $('usrName').value, password: $('usrPass').value, nama_guru: $('usrGuru').value,
-        sekolah_id: $('usrSekolah').value, kelas: $('usrKelas').value, role: $('usrRole').value, status: 'AKTIF'
+        sekolah_id: $('usrSekolah').value, kelas: kelasVal, role: $('usrRole').value, status: 'AKTIF'
       };
       if (!user.username) return toast('Username wajib diisi.');
       if (!state.isDemo) {
