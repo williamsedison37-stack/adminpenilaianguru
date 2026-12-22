@@ -37,8 +37,8 @@
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .toast { position: fixed; right: 18px; bottom: 18px; background: #111827; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 99; }
 
-    /* ===== RAPOR FORMAT EXCEL PERSIS ===== */
-    .rapor-sheet { color: #000; font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.3; }
+    /* ===== RAPOR & REKAP FORMAT EXCEL PERSIS ===== */
+    .rapor-sheet { color: #000; font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.32; }
     .rapor-title { text-align: center; font-size: 14pt; font-weight: 700; letter-spacing: .3px; margin: 2px 0 14px; text-transform: uppercase; }
     .rapor-meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5pt; }
     .rapor-meta td { border: 0; padding: 2px 6px; vertical-align: top; }
@@ -49,7 +49,7 @@
     .rapor-tbl th, .rapor-tbl td { border: 1px solid #111; padding: 5px 7px; vertical-align: middle; }
     .rapor-tbl th { background: #bfbfbf; font-weight: 700; text-align: center; color: #000; }
     .rapor-tbl .c { text-align: center; }
-    .rapor-cap-box { border: 1px solid #111; border-top: 0; }
+    .rapor-cap-box { border: 0; }
     .rapor-cap-row { padding: 6px 8px; font-size: 9.8pt; }
     .rapor-cap-row + .rapor-cap-row { border-top: 1px solid #111; }
     .rapor-sec-hdr { background: #bfbfbf; border: 1px solid #111; font-weight: 700; text-align: center; padding: 4px 8px; font-size: 10pt; margin-top: 10px; }
@@ -342,7 +342,7 @@
 
     function getActiveSekolah() {
       const id = activeSekolahId();
-      if (!id) return state.data.sekolah[0] || { sekolah_id: 'ALL', nama_sekolah: 'Semua Sekolah' };
+      if (!id) return state.data.sekolah[0] || { sekolah_id: 'ALL', nama_sekolah: 'Semua Sekolah', semester: 'Ganjil', tahun_ajaran: '2026/2027' };
       return state.data.sekolah.find(s => String(s.sekolah_id).trim() === id)
         || { sekolah_id: id, nama_sekolah: id, semester: 'Ganjil', tahun_ajaran: '2026/2027' };
     }
@@ -372,6 +372,17 @@
       if (g <= 4) return 'B';
       if (g <= 6) return 'C';
       return '-';
+    }
+
+    function resolveDisplayKelas(studentKelas, gradeFilter, rombelFilter) {
+      const st = parseKelasRombel(studentKelas);
+      const grade = (gradeFilter && gradeFilter !== 'Semua') ? String(gradeFilter) : st.grade;
+      const rombel = (rombelFilter && rombelFilter !== 'Semua' && rombelFilter !== 'NONE')
+        ? String(rombelFilter).toUpperCase()
+        : (rombelFilter === 'NONE' ? '' : st.rombel);
+      const romawi = romawiKelas(grade);
+      if (romawi === '-') return studentKelas || '-';
+      return rombel ? `${romawi} — ${rombel}` : romawi;
     }
 
     function populateKelasSelect(selectEl) {
@@ -412,7 +423,7 @@
     }
 
     function bersihkanNarasi(deskripsi) {
-      let s = String(deskripsi || '').trim();
+      let s = String(deskripsi || '').trim().replace(/\.+$/g, '');
       s = s.replace(/^peserta didik\s+(mampu|dapat|bisa)\s+/i, '');
       return s.charAt(0).toLowerCase() + s.slice(1);
     }
@@ -465,12 +476,12 @@
 
       ['filterSiswaKelas', 'filterMapelKelas', 'nilKelas', 'diagKelas', 'rapKelas'].forEach(elId => populateKelasSelect($(elId)));
       ['filterSiswaRombel', 'nilRombel', 'diagRombel', 'rapRombel'].forEach(elId => {
-        const kId = elId.replace('Rombel', 'Kelas').replace('filterSiswa', 'filterSiswa');
+        const kId = elId.replace('Rombel', 'Kelas');
         populateRombelSelect($(elId), $(kId).value, siswaScoped);
       });
 
       $('kpiSekolah').textContent = sk.nama_sekolah || id || 'Semua Sekolah';
-      $('kpiPeriode').textContent = `${sk.semester || '-'} / ${sk.tahun_ajaran || '-'}`;
+      $('kpiPeriode').textContent = `${sk.semester || 'Ganjil'} / ${sk.tahun_ajaran || '2026/2027'}`;
       $('kpiSiswa').textContent = siswaScoped.length;
       $('kpiBank').textContent = state.data.bank_mapel.length;
 
@@ -506,8 +517,11 @@
 
     function fillSelect(id, items, valKey, labelKey) {
       const el = $(id); const prev = el.value;
-      el.innerHTML = items.map(x => `<option value="${x[valKey]}">${x[labelKey]} (${x.kelas || ''})</option>`).join('');
+      el.innerHTML = items.length
+        ? items.map(x => `<option value="${x[valKey]}">${x[labelKey]} (${x.kelas || ''})</option>`).join('')
+        : '<option value="">Tidak ada siswa pada filter ini</option>';
       if (prev && items.some(x => String(x[valKey]) === prev)) el.value = prev;
+      else el.value = items[0] ? String(items[0][valKey]) : '';
     }
 
     function scopedSiswa(grade, rombel) {
@@ -562,46 +576,132 @@
     function renderDiagnostik() {
       const sk = getActiveSekolah();
       const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('diagSiswa').value)) || {};
+      const gradeFilter = $('diagKelas').value;
+      const rombelFilter = $('diagRombel').value;
+      const parsed = parseKelasRombel(sw.kelas || gradeFilter);
+      const grade = (gradeFilter && gradeFilter !== 'Semua') ? gradeFilter : parsed.grade;
       const sem = $('diagSemester').value;
-      const grade = sw.kelas ? parseKelasRombel(sw.kelas).grade : $('diagKelas').value;
       const tps = getTpDipakai(sem, grade);
-      const byMapel = {}; const intervensi = [];
+
+      const mapelMap = new Map();
+      const intervensi = [];
 
       tps.forEach(tp => {
+        if (!mapelMap.has(tp.mapel)) {
+          mapelMap.set(tp.mapel, { mapel: tp.mapel, jml: 0, b1: 0, b2: 0, b3: 0, b4: 0, sum: 0, cnt: 0, tpRecords: [] });
+        }
+        const m = mapelMap.get(tp.mapel);
+        m.jml++;
         const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester);
-        if (!byMapel[tp.mapel]) byMapel[tp.mapel] = { jml: 0, b1: 0, b2: 0, b3: 0, b4: 0, sum: 0, cnt: 0 };
-        const m = byMapel[tp.mapel]; m.jml++;
         if (hasNum(n.nilai_harian)) {
-          const val = Number(n.nilai_harian); m.sum += val; m.cnt++;
+          const val = Number(n.nilai_harian);
+          m.sum += val; m.cnt++;
+          m.tpRecords.push({ val, desk: tp.deskripsi_tp });
           if (val <= 60) m.b1++; else if (val <= 70) m.b2++; else if (val <= 80) m.b3++; else m.b4++;
-          if (val <= 70) intervensi.push(`Ananda ${sw.nama_siswa || '-'} belum mampu ${bersihkanNarasi(tp.deskripsi_tp)} (Nilai: ${val}).`);
+          if (val <= 70) intervensi.push(`Ananda ${sw.nama_siswa || '-'} belum mampu ${bersihkanNarasi(tp.deskripsi_tp)} (${val}).`);
         }
       });
 
-      const rows1 = Object.entries(byMapel).map(([mapel, m]) => {
+      const rowsHtml = [...mapelMap.values()].map((m, idx) => {
         const avgNum = m.cnt ? (m.sum / m.cnt) : null;
-        return `<tr><td>${mapel}</td><td>${m.jml}</td><td>${m.b1}</td><td>${m.b2}</td><td>${m.b3}</td><td>${m.b4}</td><td>${avgNum === null ? '-' : avgNum.toFixed(1)}</td><td>${hitungPredikat(avgNum)}</td></tr>`;
+        let maxHtml = 'Belum ada capaian tertinggi.';
+        let minHtml = 'Belum ada capaian terendah.';
+        if (m.tpRecords.length) {
+          const sorted = [...m.tpRecords].sort((a, b) => b.val - a.val);
+          maxHtml = `Ananda ${sw.nama_siswa || ''} menunjukkan penguasaan tinggi dalam ${bersihkanNarasi(sorted[0].desk)}.`;
+          minHtml = `Ananda ${sw.nama_siswa || ''} perlu pendampingan dalam ${bersihkanNarasi(sorted[sorted.length - 1].desk)}.`;
+        }
+        return `
+          <tr>
+            <td class="c" style="width:38px;">${idx + 1}</td>
+            <td style="width:140px;">${m.mapel}</td>
+            <td class="c" style="width:52px;">${m.jml}</td>
+            <td class="c" style="width:46px;">${m.b1}</td>
+            <td class="c" style="width:46px;">${m.b2}</td>
+            <td class="c" style="width:46px;">${m.b3}</td>
+            <td class="c" style="width:46px;">${m.b4}</td>
+            <td class="c" style="width:58px;">${avgNum === null ? '-' : avgNum.toFixed(1)}</td>
+            <td style="padding:0;">
+              <div class="rapor-cap-box">
+                <div class="rapor-cap-row">${maxHtml}</div>
+                <div class="rapor-cap-row">${minHtml}</div>
+              </div>
+            </td>
+          </tr>`;
       }).join('');
 
+      const tempatTgl = $('skTempatTgl').value || 'Tanah Merah, 18 Desember 2026';
+
       $('diagPrintArea').innerHTML = `
-        <h3 style="margin:0 0 6px;">Rekap Diagnostik Siswa</h3>
-        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">
-          Sekolah: <b>${sk.nama_sekolah || '-'}</b> | Semester: <b>${sem}</b> | TA: <b>${sk.tahun_ajaran || '-'}</b><br/>
-          Siswa: <b>${sw.nama_siswa || '-'}</b> | Kelas/Rombel: <b>${sw.kelas || '-'}</b> | NISN: <b>${sw.nisn || '-'}</b>
+        <div class="rapor-sheet">
+          <div class="rapor-title">REKAP DIAGNOSTIK<br/>CAPAIAN PEMBELAJARAN</div>
+          <table class="rapor-meta">
+            <tr>
+              <td class="lbl">Nama Murid</td><td class="sep">:</td><td class="val"><b>${sw.nama_siswa || '-'}</b></td>
+              <td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${resolveDisplayKelas(sw.kelas, gradeFilter, rombelFilter)}</td>
+            </tr>
+            <tr>
+              <td class="lbl">NIS/NISN</td><td class="sep">:</td><td class="val">${sw.nis || '-'} / ${sw.nisn || '-'}</td>
+              <td class="lbl">Fase</td><td class="sep">:</td><td class="val">${faseKelas(grade)}</td>
+            </tr>
+            <tr>
+              <td class="lbl">Sekolah</td><td class="sep">:</td><td class="val">${sk.nama_sekolah || '-'}</td>
+              <td class="lbl">Semester</td><td class="sep">:</td><td class="val">${sem === 'Semua' ? (sk.semester || 'Ganjil') : sem}</td>
+            </tr>
+            <tr>
+              <td class="lbl">Alamat</td><td class="sep">:</td><td class="val">${$('skAlamat').value || '-'}</td>
+              <td class="lbl">Tahun Pelajaran</td><td class="sep">:</td><td class="val">${sk.tahun_ajaran || '2026/2027'}</td>
+            </tr>
+          </table>
+
+          <table class="rapor-tbl">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:38px;">No</th>
+                <th rowspan="2" style="width:140px;">Muatan Pelajaran</th>
+                <th rowspan="2" style="width:52px;">Jml TP</th>
+                <th colspan="4">Sebaran Nilai</th>
+                <th rowspan="2" style="width:58px;">Rata-rata</th>
+                <th rowspan="2">Capaian Kompetensi</th>
+              </tr>
+              <tr>
+                <th style="width:46px;">&le;60</th>
+                <th style="width:46px;">61-70</th>
+                <th style="width:46px;">71-80</th>
+                <th style="width:46px;">&ge;81</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="9" class="c">Belum ada data.</td></tr>'}</tbody>
+          </table>
+
+          <div class="rapor-sec-hdr">Tindak Lanjut Personal (Nilai &le; 70)</div>
+          <div class="rapor-sec-body">${intervensi.length ? intervensi.map(x => `<div>&bull; ${x}</div>`).join('') : 'Tidak ada TP yang memerlukan intervensi.'}</div>
+
+          <table class="rapor-ttd">
+            <tr>
+              <td style="width:50%;"></td>
+              <td style="width:50%;">${tempatTgl}<br/>Wali Kelas ${romawiKelas(grade)}</td>
+            </tr>
+            <tr><td class="space"></td><td class="space"></td></tr>
+            <tr>
+              <td></td>
+              <td><b><u>${sk.wali_kelas || '.........................'}</u></b><br/>NIP. ${$('skNipWali').value || '-'}</td>
+            </tr>
+          </table>
         </div>
-        <table class="ui-table"><thead><tr><th>Mapel</th><th>Jml TP</th><th>&le;60</th><th>61-70</th><th>71-80</th><th>&ge;81</th><th>Rata-rata</th><th>Predikat</th></tr></thead><tbody>${rows1 || '<tr><td colspan="8">-</td></tr>'}</tbody></table>
-        <h4 style="margin-top:16px;">Tindak Lanjut Personal (Nilai &le; 70)</h4>
-        <ul>${intervensi.map(x => `<li>${x}</li>`).join('') || '<li>Tidak ada TP yang memerlukan intervensi.</li>'}</ul>
       `;
     }
 
     function renderRaport() {
       const sk = getActiveSekolah();
       const sw = state.data.siswa.find(s => String(s.siswa_id) === String($('rapSiswa').value)) || {};
-      const parsed = parseKelasRombel(sw.kelas || $('rapKelas').value);
+      const gradeFilter = $('rapKelas').value;
+      const rombelFilter = $('rapRombel').value;
+      const parsed = parseKelasRombel(sw.kelas || gradeFilter);
+      const grade = (gradeFilter && gradeFilter !== 'Semua') ? gradeFilter : parsed.grade;
       const jenis = $('rapJenis').value;
       const scoreKey = jenis === 'STS' ? 'nilai_sts' : 'nilai_asas';
-      const tps = getTpDipakai('Semua', parsed.grade);
+      const tps = getTpDipakai('Semua', grade);
 
       const mapelMap = new Map();
       tps.forEach(tp => {
@@ -610,20 +710,18 @@
         const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester);
         if (hasNum(n[scoreKey])) entry.scores.push(Number(n[scoreKey]));
         if (hasNum(n.nilai_harian)) {
-          entry.tpRecords.push({ val: Number(n.nilai_harian), kode: tp.kode_tp, desk: tp.deskripsi_tp });
+          entry.tpRecords.push({ val: Number(n.nilai_harian), desk: tp.deskripsi_tp });
         }
       });
 
       const rowsHtml = [...mapelMap.values()].map((m, idx) => {
         const nilaiAkhir = m.scores.length ? Math.round(m.scores.reduce((a, b) => a + b, 0) / m.scores.length) : '-';
-        let maxHtml = 'Belum ada capaian TP tertinggi.';
-        let minHtml = 'Belum ada capaian TP terendah.';
+        let maxHtml = 'Belum ada capaian kompetensi tertinggi.';
+        let minHtml = 'Belum ada capaian kompetensi terendah.';
         if (m.tpRecords.length) {
           const sorted = [...m.tpRecords].sort((a, b) => b.val - a.val);
-          const maxTp = sorted[0];
-          const minTp = sorted[sorted.length - 1];
-          maxHtml = `<b>[MAX ${maxTp.val} • ${maxTp.kode}]</b> Ananda ${sw.nama_siswa || ''} menunjukkan penguasaan tinggi dalam ${bersihkanNarasi(maxTp.desk)}.`;
-          minHtml = `<b>[MIN ${minTp.val} • ${minTp.kode}]</b> Ananda ${sw.nama_siswa || ''} perlu pendampingan dalam ${bersihkanNarasi(minTp.desk)}.`;
+          maxHtml = `Ananda ${sw.nama_siswa || ''} menunjukkan penguasaan tinggi dalam ${bersihkanNarasi(sorted[0].desk)}.`;
+          minHtml = `Ananda ${sw.nama_siswa || ''} perlu pendampingan dalam ${bersihkanNarasi(sorted[sorted.length - 1].desk)}.`;
         }
         return `
           <tr>
@@ -631,7 +729,7 @@
             <td style="width:155px;">${m.mapel}</td>
             <td class="c" style="width:74px;">${nilaiAkhir}</td>
             <td style="padding:0;">
-              <div class="rapor-cap-box" style="border:0;">
+              <div class="rapor-cap-box">
                 <div class="rapor-cap-row">${maxHtml}</div>
                 <div class="rapor-cap-row">${minHtml}</div>
               </div>
@@ -658,19 +756,19 @@
           <table class="rapor-meta">
             <tr>
               <td class="lbl">Nama Murid</td><td class="sep">:</td><td class="val"><b>${sw.nama_siswa || '-'}</b></td>
-              <td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${romawiKelas(parsed.grade)}</td>
+              <td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${resolveDisplayKelas(sw.kelas, gradeFilter, rombelFilter)}</td>
             </tr>
             <tr>
               <td class="lbl">NIS/NISN</td><td class="sep">:</td><td class="val">${sw.nis || '-'} / ${sw.nisn || '-'}</td>
-              <td class="lbl">Fase</td><td class="sep">:</td><td class="val">${faseKelas(parsed.grade)}</td>
+              <td class="lbl">Fase</td><td class="sep">:</td><td class="val">${faseKelas(grade)}</td>
             </tr>
             <tr>
               <td class="lbl">Sekolah</td><td class="sep">:</td><td class="val">${sk.nama_sekolah || '-'}</td>
-              <td class="lbl">Semester</td><td class="sep">:</td><td class="val">${sk.semester || '-'}</td>
+              <td class="lbl">Semester</td><td class="sep">:</td><td class="val">${sk.semester || 'Ganjil'}</td>
             </tr>
             <tr>
               <td class="lbl">Alamat</td><td class="sep">:</td><td class="val">${$('skAlamat').value || '-'}</td>
-              <td class="lbl">Tahun Pelajaran</td><td class="sep">:</td><td class="val">${sk.tahun_ajaran || '-'}</td>
+              <td class="lbl">Tahun Pelajaran</td><td class="sep">:</td><td class="val">${sk.tahun_ajaran || '2026/2027'}</td>
             </tr>
           </table>
 
@@ -680,7 +778,7 @@
                 <th style="width:42px;">No</th>
                 <th style="width:155px;">Muatan Pelajaran</th>
                 <th style="width:74px;">Nilai Akhir</th>
-                <th>Capaian Kompetensi (TP Max &amp; TP Min)</th>
+                <th>Capaian Kompetensi</th>
               </tr>
             </thead>
             <tbody>${rowsHtml || '<tr><td colspan="4" class="c">Belum ada data mapel/nilai.</td></tr>'}</tbody>
@@ -722,7 +820,7 @@
           <table class="rapor-ttd">
             <tr>
               <td style="width:50%;">Orang Tua,</td>
-              <td style="width:50%;">${tempatTgl}<br/>Wali Kelas ${romawiKelas(parsed.grade)}</td>
+              <td style="width:50%;">${tempatTgl}<br/>Wali Kelas ${romawiKelas(grade)}</td>
             </tr>
             <tr><td class="space"></td><td class="space"></td></tr>
             <tr>
@@ -826,17 +924,21 @@
       renderAll(); toast('Mapel aktif tersimpan.');
     });
 
-    function wireCascadingPair(kelasId, rombelId, renderFn) {
+    function wireCascadingPair(kelasId, rombelId, siswaId, renderFn) {
       $(kelasId).addEventListener('change', () => {
         const id = activeSekolahId();
         const siswaScoped = id ? state.data.siswa.filter(s => String(s.sekolah_id).trim() === id) : state.data.siswa;
         populateRombelSelect($(rombelId), $(kelasId).value, siswaScoped);
-        renderNilaiSelectors(); renderFn();
+        fillSelect(siswaId, scopedSiswa($(kelasId).value, $(rombelId).value), 'siswa_id', 'nama_siswa');
+        renderFn();
       });
-      $(rombelId).addEventListener('change', () => { renderNilaiSelectors(); renderFn(); });
+      $(rombelId).addEventListener('change', () => {
+        fillSelect(siswaId, scopedSiswa($(kelasId).value, $(rombelId).value), 'siswa_id', 'nama_siswa');
+        renderFn();
+      });
     }
 
-    wireCascadingPair('nilKelas', 'nilRombel', renderNilaiTable);
+    wireCascadingPair('nilKelas', 'nilRombel', 'nilSiswa', renderNilaiTable);
     ['nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
     $('nilSiswa').addEventListener('change', renderNilaiTable);
 
@@ -853,10 +955,10 @@
       toast(`Tersimpan ${items.length} baris nilai.`);
     });
 
-    wireCascadingPair('diagKelas', 'diagRombel', renderDiagnostik);
+    wireCascadingPair('diagKelas', 'diagRombel', 'diagSiswa', renderDiagnostik);
     ['diagSiswa', 'diagSemester'].forEach(id => $(id).addEventListener('change', renderDiagnostik));
 
-    wireCascadingPair('rapKelas', 'rapRombel', renderRaport);
+    wireCascadingPair('rapKelas', 'rapRombel', 'rapSiswa', renderRaport);
     ['rapSiswa', 'rapJenis', 'absSakit', 'absIzin', 'absAlpha', 'rapEkskul', 'rapKokurikuler', 'rapCatatan'].forEach(id => $(id).addEventListener('change', renderRaport));
 
     $('btnAddBank').addEventListener('click', async () => {
