@@ -109,7 +109,7 @@
     table.ui-table th { background: #f8fafc; font-weight: 700; position: sticky; top: 0; z-index: 2; }
     .tbl-num { width: 78px; text-align: center; }
 
-    .toast { position: fixed; right: 18px; bottom: 18px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 150; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 150; max-width: 420px; }
 
     /* ===== RAPOR & REKAP CETAK ===== */
     .rapor-sheet { color: #000; font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.32; }
@@ -160,12 +160,12 @@
           <label>Password</label>
           <div class="input-wrap"><span class="input-ico">🔒</span><input id="loginPass" type="password" placeholder="Masukkan password" /></div>
         </div>
-        <button id="btnLogin" class="btn-login">➔ Masuk</button>
+        <button id="btnLogin" type="button" class="btn-login">➔ Masuk</button>
       </div>
       <div class="sales-box">
         <div style="font-weight:700;color:#0f172a;">Ingin mengaktifkan aplikasi untuk sekolah Anda?</div>
         <div style="margin-top:3px;color:#475569;">Hubungi pengembang resmi untuk lisensi sekolah, setup awal, atau kustomisasi.</div>
-        <a id="loginWaLink" class="sales-cta" href="#" target="_blank" rel="noopener">Chat WhatsApp Pengembang</a>
+        <a id="loginWaLink" class="sales-cta" href="https://wa.me/6282175496925" target="_blank" rel="noopener">Chat WhatsApp Pengembang</a>
         <div id="loginSocials" class="social-links"></div>
       </div>
       <div class="login-footer">2026 SiPenilai @Wilan1708</div>
@@ -429,7 +429,7 @@
           <div id="licDetails" class="lic-grid" style="margin-bottom:12px;"></div>
           <div id="devContactBox" style="font-size:13px;color:#334155;"></div>
           <div class="row-actions" style="margin-top:12px;">
-            <a id="guideWaLink" class="sales-cta" style="margin:0;" href="#" target="_blank" rel="noopener">Hubungi via WhatsApp</a>
+            <a id="guideWaLink" class="sales-cta" style="margin:0;" href="https://wa.me/6282175496925" target="_blank" rel="noopener">Hubungi via WhatsApp</a>
           </div>
         </div>
       </section>
@@ -470,6 +470,24 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script>
+    window.addEventListener('error', (e) => {
+      const t = document.getElementById('toast');
+      if (t) {
+        t.textContent = 'Error JS: ' + (e.message || 'cek Console F12');
+        t.classList.remove('hidden');
+      }
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const t = document.getElementById('toast');
+      if (t) {
+        const msg = e.reason?.message || String(e.reason || 'Promise gagal');
+        t.textContent = 'Error Async: ' + msg;
+        t.classList.remove('hidden');
+      }
+    });
+  </script>
+
   <script type="module">
     import {
       getApiUrl, setApiUrl, DEVELOPER_CONTACT, buildWhatsAppUrl, evaluateLicense
@@ -487,7 +505,7 @@
     const syncEngine = { timer: null, pollTimer: null, queue: [], flushing: false, lastVersion: '', storageKey: () => `sipenilaian_sync_queue_${state.session?.user?.username || 'guest'}` };
 
     const $ = (id) => document.getElementById(id);
-    const toast = (msg) => { const el = $('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2800); };
+    const toast = (msg) => { const el = $('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 3200); };
     const isAdmin = () => String(state.session?.user?.role || '').toUpperCase() === 'ADMIN';
     const activeSekolahId = () => !isAdmin() ? String(state.session?.user?.sekolah_id || '').trim() : (state.selectedSekolahId === 'ALL' ? '' : String(state.selectedSekolahId || '').trim());
 
