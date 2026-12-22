@@ -1,6 +1,8 @@
 const STORAGE_KEY_API_URL = 'sipenilaian_api_url';
 export const SESSION_STORAGE_KEY = 'sipenilaian_session';
-const DEFAULT_API_URL = ''; // Opsional: isi URL Web App GAS jika ingin default
+
+// Isi dengan URL Web App Google Apps Script (/exec) agar semua admin & guru otomatis terhubung
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_KAMU/exec';
 
 export const DEVELOPER_CONTACT = Object.freeze({
   brand: 'SiPenilai',
@@ -41,9 +43,10 @@ export const APP_CONFIG = Object.freeze({
 
 export function getApiUrl() {
   try {
-    return (localStorage.getItem(STORAGE_KEY_API_URL) || DEFAULT_API_URL || '').trim();
+    const override = (localStorage.getItem(STORAGE_KEY_API_URL) || '').trim();
+    return override || DEFAULT_API_URL.trim();
   } catch (_) {
-    return DEFAULT_API_URL;
+    return DEFAULT_API_URL.trim();
   }
 }
 
