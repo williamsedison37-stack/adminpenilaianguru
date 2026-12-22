@@ -1,11 +1,12 @@
 const STORAGE_KEY_API_URL = 'sipenilaian_api_url';
+export const SESSION_STORAGE_KEY = 'sipenilaian_session';
 const DEFAULT_API_URL = ''; // Opsional: isi URL Web App GAS jika ingin default
 
 export const DEVELOPER_CONTACT = Object.freeze({
   brand: 'SiPenilai',
   author: 'Wilan1708',
   whatsapp: '082175496925',
-  whatsappWaMe: '6282175496925', // Format internasional tanpa 0 di depan untuk wa.me
+  whatsappWaMe: '6282175496925',
   email: 'williamsedison37@gmail.com',
   tiktok: '@williamsedison1',
   instagram: 'williamsedison62',
@@ -14,26 +15,28 @@ export const DEVELOPER_CONTACT = Object.freeze({
     'Halo, saya ingin menanyakan akses dan lisensi aplikasi SIPENILAI Sekolah Dasar.'
 });
 
-/**
- * Struktur konfigurasi lisensi (bisa ditimpa/diverifikasi dari respons backend GAS).
- * Catatan: Validasi utama tetap harus dilakukan di Google Apps Script agar tidak mudah diakali.
- */
 export const LICENSE_CONFIG = Object.freeze({
   productCode: 'SIPENILAI-SD',
   productName: 'SIPENILAI Sekolah Dasar',
-  plan: 'TRIAL', // 'TRIAL' | 'SCHOOL_ANNUAL' | 'SCHOOL_LIFETIME' | 'ENTERPRISE'
-  status: 'ACTIVE', // 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'PENDING'
-  licenseKey: '', // Opsional: kode lisensi yang diverifikasi server
+  plan: 'TRIAL',
+  status: 'ACTIVE',
+  licenseKey: '',
   maxSchools: 1,
   maxTeachers: 10,
   issuedAt: '2026-01-01',
-  expiresAt: null, // Format ISO 'YYYY-MM-DD' atau null jika lifetime/tanpa batas
+  expiresAt: null,
   features: Object.freeze({
     autoSyncSheets: true,
     diagnosticExport: true,
     raportPrint: true,
     multiRombel: true
   })
+});
+
+export const APP_CONFIG = Object.freeze({
+  API_URL_STORAGE_KEY: STORAGE_KEY_API_URL,
+  SESSION_STORAGE_KEY,
+  DEFAULT_API_URL
 });
 
 export function getApiUrl() {
