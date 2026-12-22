@@ -1,0 +1,92 @@
+import { APP_CONFIG, getApiUrl } from './config.js';
+
+export function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(APP_CONFIG.SESSION_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function saveSession(session) {
+  localStorage.setItem(APP_CONFIG.SESSION_STORAGE_KEY, JSON.stringify(session));
+}
+
+export function clearSession() {
+  localStorage.removeItem(APP_CONFIG.SESSION_STORAGE_KEY);
+}
+
+export function isApiConfigured() {
+  const url = getApiUrl();
+  return Boolean(url) && !url.includes('GANTI_DENGAN_DEPLOYMENT_ID_KAMU');
+}
+
+export async function apiCall(apiUrl, action, payload = {}, token = '') {
+  const body = { action, ...payload };
+  if (token) body.token = token;
+
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // hindari preflight CORS GAS
+    body: JSON.stringify(body)
+  });
+
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch (_) {
+    throw new Error('Respons server bukan JSON valid. Cek izin akses Web App (Anyone).');
+  }
+
+  if (!res.ok || !json.ok) {
+    if (json.code === 'UNAUTHORIZED') clearSession();
+    throw new Error(json.error || 'Permintaan API gagal.');
+  }
+  return json;
+}
+
+export async function apiRequest(action, payload = {}, includeToken = true) {
+  const apiUrl = getApiUrl();
+  const session = getSavedSession();
+  const token = includeToken ? (session?.token || '') : '';
+  if (includeToken && !token) {
+    throw new Error('Sesi belum ada. Silakan login kembali.');
+  }
+  return apiCall(apiUrl, action, payload, token);
+}
+
+export async function loginApi(username, password) {
+  const res = await apiRequest('login', { username, password }, false);
+  const session = {
+    token: res.token,
+    user: res.user,
+    expires_at: Date.now() + (res.expires_in || 28800) * 1000
+  };
+  saveSession(session);
+  return session;
+}
+
+export const getBootstrapData = (sekolahId = '') =>
+  apiRequest('getBootstrapData', { sekolah_id: sekolahId });
+
+export const saveSekolahApi = (sekolah) =>
+  apiRequest('saveSekolah', { sekolah });
+
+export const upsertSiswaApi = (siswa) =>
+  apiRequest('upsertSiswa', { siswa });
+
+export const deleteSiswaApi = (siswa_id) =>
+  apiRequest('deleteSiswa', { siswa_id });
+
+export const saveMapelAktifApi = (items) =>
+  apiRequest('saveMapelAktif', { items });
+
+export const saveNilaiBatchApi = (items) =>
+  apiRequest('saveNilaiBatch', { items });
+
+export const listUsersApi = () => apiRequest('listUsers');
+export const upsertUserApi = (user) => apiRequest('upsertUser', { user });
+export const upsertBankMapelApi = (item) => apiRequest('upsertBankMapel', { item });
+export const deleteBankMapelApi = (bank_id) => apiRequest('deleteBankMapel', { bank_id });
