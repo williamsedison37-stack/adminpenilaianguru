@@ -27,9 +27,10 @@ export function isApiConfigured() {
 }
 
 export async function apiCall(apiUrl, action, payload = {}, token = '') {
-  if (!apiUrl) {
-    throw new Error('URL Web App GAS belum diatur (tekan Ctrl+Shift+U).');
+  if (!apiUrl || apiUrl.includes('GANTI_DENGAN_DEPLOYMENT_ID_KAMU')) {
+    throw new Error('URL Web App GAS belum dikonfigurasi pada config.js.');
   }
+
   const body = { action, ...payload };
   if (token) body.token = token;
 
