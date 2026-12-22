@@ -172,10 +172,10 @@
     </div>
   </section>
 
-  <!-- MODAL TERSEMBUNYI PENGATURAN URL GAS (Ctrl+Shift+U) -->
+  <!-- MODAL CADANGAN PENGATURAN URL GAS (Ctrl+Shift+U) -->
   <div id="gasModal" class="gas-modal-backdrop hidden">
     <div class="gas-modal">
-      <h3 style="margin:0 0 8px;">Pengaturan URL Web App (GAS)</h3>
+      <h3 style="margin:0 0 8px;">Override URL Web App (GAS)</h3>
       <input id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <div class="row-actions" style="margin-top:12px;justify-content:flex-end;">
         <button id="btnCloseUrl" type="button" class="secondary">Tutup</button>
@@ -894,11 +894,11 @@
 
     window.addEventListener('keydown', (e) => { if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'U') { $('apiUrlInput').value = getApiUrl(); $('gasModal').classList.remove('hidden'); } });
     $('btnCloseUrl').addEventListener('click', () => $('gasModal').classList.add('hidden'));
-    $('btnSaveUrl').addEventListener('click', () => { setApiUrl($('apiUrlInput').value); $('gasModal').classList.add('hidden'); toast('URL Web App disimpan.'); });
+    $('btnSaveUrl').addEventListener('click', () => { setApiUrl($('apiUrlInput').value); $('gasModal').classList.add('hidden'); toast('Override URL Web App disimpan.'); });
 
     $('btnLogin').addEventListener('click', async () => {
       try {
-        if (!isApiConfigured()) throw new Error('URL Web App belum diatur (tekan Ctrl+Shift+U).');
+        if (!isApiConfigured()) throw new Error('URL Web App belum diatur di config.js (atau override Ctrl+Shift+U).');
         state.session = await loginApi($('loginUser').value, $('loginPass').value);
         state.selectedSekolahId = isAdmin() ? 'ALL' : String(state.session.user.sekolah_id || '').trim();
         showApp(); await syncFromServer();
