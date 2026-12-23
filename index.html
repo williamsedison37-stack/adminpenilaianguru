@@ -212,7 +212,7 @@
       <button class="nav-btn" data-page="sekolah">🏫 Data Sekolah</button>
       <button class="nav-btn" data-page="siswa">👥 Data Siswa</button>
       <button class="nav-btn" data-page="mapel">📘 Data Mapel</button>
-      <button class="nav-btn" data-page="perangkat">🗓️ Perangkat (CP/Prota/Prosem)</button>
+      <button class="nav-btn" data-page="perangkat">🗓️ Prota &amp; Prosem</button>
       <button class="nav-btn" data-page="diagnostik_awal">🧭 Rekap Diagnostik (Awal)</button>
       <button class="nav-btn" data-page="nilai">📝 Input Nilai</button>
       <button class="nav-btn" data-page="harian">📊 Rekap Harian</button>
@@ -267,7 +267,7 @@
           <button type="button" class="quick-card" data-jump="sekolah"><div class="quick-ico">🏫</div><div><div style="font-weight:700;">Data Sekolah</div><div style="font-size:12px;color:var(--muted);">Atur sekolah, semester &amp; tapel</div></div></button>
           <button type="button" class="quick-card" data-jump="siswa"><div class="quick-ico">👥</div><div><div style="font-weight:700;">Data Siswa</div><div style="font-size:12px;color:var(--muted);">Tambah, edit &amp; hapus siswa</div></div></button>
           <button type="button" class="quick-card" data-jump="mapel"><div class="quick-ico">📘</div><div><div style="font-weight:700;">Data Mapel</div><div style="font-size:12px;color:var(--muted);">Pilih TP (bisa Check All / manual)</div></div></button>
-          <button type="button" class="quick-card" data-jump="perangkat"><div class="quick-ico">🗓️</div><div><div style="font-weight:700;">Perangkat (CP/Prota/Prosem)</div><div style="font-size:12px;color:var(--muted);">Ref CP, Kaldik, Draft ATP, Prota &amp; Prosem</div></div></button>
+          <button type="button" class="quick-card" data-jump="perangkat"><div class="quick-ico">🗓️</div><div><div id="quickPerangkatTitle" style="font-weight:700;">Prota &amp; Prosem</div><div id="quickPerangkatSub" style="font-size:12px;color:var(--muted);">Lihat Prota &amp; Prosem yang sudah jadi</div></div></button>
           <button type="button" class="quick-card" data-jump="diagnostik_awal"><div class="quick-ico">🧭</div><div><div style="font-weight:700;">Rekap Diagnostik (Awal)</div><div style="font-size:12px;color:var(--muted);">Pemetaan awal semester &amp; TP belum tuntas</div></div></button>
           <button type="button" class="quick-card" data-jump="nilai"><div class="quick-ico">📝</div><div><div style="font-weight:700;">Input Nilai</div><div style="font-size:12px;color:var(--muted);">Nilai harian TP, STS &amp; ASAS</div></div></button>
           <button type="button" class="quick-card" data-jump="harian"><div class="quick-ico">📊</div><div><div style="font-weight:700;">Rekap Harian</div><div style="font-size:12px;color:var(--muted);">Pantau ketuntasan TP harian siswa</div></div></button>
@@ -349,21 +349,25 @@
         </div>
       </section>
 
-      <!-- PERANGKAT PEMBELAJARAN: REF CP, KALDIK, DRAFT ATP, PROTA & PROSEM -->
+      <!-- PERANGKAT PEMBELAJARAN: ADMIN (REF CP, KALDIK, DRAFT ATP, PROTA & PROSEM) / GURU (PROTA & PROSEM READ-ONLY) -->
       <section id="page-perangkat" class="page hidden">
-        <div class="card no-print">
+        <div id="perangkatAdminTabs" class="card no-print admin-only hidden">
           <div class="row-actions" style="justify-content:space-between;">
             <div class="row-actions">
-              <button type="button" class="primary perangkat-tab" data-ptab="cp_kaldik">1. Ref CP &amp; Kaldik</button>
+              <button type="button" class="secondary perangkat-tab" data-ptab="cp_kaldik">1. Ref CP &amp; Kaldik</button>
               <button type="button" class="secondary perangkat-tab" data-ptab="atp">2. Draft TP / ATP</button>
-              <button type="button" class="secondary perangkat-tab" data-ptab="prota_prosem">3. Prota &amp; Prosem</button>
+              <button type="button" class="primary perangkat-tab" data-ptab="prota_prosem">3. Prota &amp; Prosem</button>
             </div>
-            <span id="perangkatStatusBadge" class="badge">Siap Digunakan</span>
+            <span id="perangkatStatusBadge" class="badge">Mode Admin / Server</span>
           </div>
         </div>
 
-        <!-- SUB-TAB 1: REF CP & KALDIK -->
-        <div id="ptab-cp_kaldik" class="ptab-panel">
+        <div id="guruReadonlyBanner" class="guide-note no-print hidden" style="margin-bottom:14px;">
+          <b>Mode Lihat Saja (Guru):</b> Pengolahan CP, Kaldik, JP, dan Draft TP/ATP dikelola oleh Admin/Server. Anda dapat melihat, menyaring, mengunduh CSV, dan mencetak Prota &amp; Prosem yang sudah tersedia.
+        </div>
+
+        <!-- SUB-TAB 1: REF CP & KALDIK (ADMIN ONLY) -->
+        <div id="ptab-cp_kaldik" class="ptab-panel admin-only hidden">
           <div class="card">
             <h3 style="margin:0 0 10px;">Referensi Capaian Pembelajaran (Ref_CP)</h3>
             <div class="grid">
@@ -403,8 +407,8 @@
           </div>
         </div>
 
-        <!-- SUB-TAB 2: DRAFT TP / ATP -->
-        <div id="ptab-atp" class="ptab-panel hidden">
+        <!-- SUB-TAB 2: DRAFT TP / ATP (ADMIN ONLY) -->
+        <div id="ptab-atp" class="ptab-panel admin-only hidden">
           <div class="card">
             <h3 style="margin:0 0 10px;">Generator &amp; Review Draft TP / ATP</h3>
             <div class="grid">
@@ -431,22 +435,23 @@
         </div>
 
         <!-- SUB-TAB 3: PROTA & PROSEM -->
-        <div id="ptab-prota_prosem" class="ptab-panel hidden">
+        <div id="ptab-prota_prosem" class="ptab-panel">
           <div class="card no-print">
             <h3 style="margin:0 0 10px;">Program Tahunan (Prota) &amp; Program Semester (Prosem)</h3>
             <div class="grid">
               <div><label>Kelas</label><select id="ppKelas"><option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option><option selected>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option></select></div>
               <div><label>Mapel</label><input id="ppMapel" placeholder="Kosongkan untuk semua mapel aktif" /></div>
               <div><label>Semester</label><select id="ppSem"><option>Ganjil</option><option>Genap</option></select></div>
-              <div><label>JP per Minggu</label><input id="ppJpMinggu" type="number" min="1" max="12" value="5" /></div>
+              <div class="admin-only hidden"><label>JP per Minggu (Admin)</label><input id="ppJpMinggu" type="number" min="1" max="12" value="5" /></div>
             </div>
             <div class="row-actions" style="margin-top:12px;">
-              <button id="btnGenProtaProsem" type="button" class="primary">Generate Prota &amp; Prosem</button>
+              <button id="btnGenProtaProsem" type="button" class="primary admin-only hidden">Generate Prota &amp; Prosem</button>
+              <button id="btnMuatProtaProsem" type="button" class="primary">Tampilkan Prota &amp; Prosem</button>
               <button id="btnExportProtaCsv" type="button" class="secondary">Export CSV Prota</button>
               <button id="btnExportProsemCsv" type="button" class="secondary">Export CSV Prosem</button>
               <button type="button" class="secondary" onclick="window.print()">Cetak PDF</button>
             </div>
-            <div id="ppWarningBox" class="guide-note hidden" style="border-left-color:var(--danger);"></div>
+            <div id="ppWarningBox" class="guide-note hidden admin-only" style="border-left-color:var(--danger);"></div>
           </div>
 
           <div class="card">
@@ -583,18 +588,18 @@
         <div class="card">
           <h3 style="margin:0 0 6px;">Tutorial Penginputan untuk Guru</h3>
           <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
-            Alur yang disarankan: susun Perangkat (CP/Kaldik/ATP/Prota/Prosem) atau pilih TP di Data Mapel (bisa Check All), petakan siswa di Rekap Diagnostik (Awal), pantau ketuntasan di Input Nilai &amp; Rekap Harian, lalu cetak Raport.
+            Alur yang disarankan: cek Prota &amp; Prosem yang sudah disiapkan Admin/Server, pilih TP di Data Mapel (bisa Check All), petakan siswa di Rekap Diagnostik (Awal), pantau ketuntasan di Input Nilai &amp; Rekap Harian, lalu cetak Raport.
           </p>
           <div class="row-actions" style="margin-bottom:14px;">
             <button type="button" class="primary" data-jump="mapel">1. Data Mapel</button>
-            <button type="button" class="secondary" data-jump="perangkat">2. Perangkat</button>
+            <button type="button" class="secondary" data-jump="perangkat">2. Prota &amp; Prosem</button>
             <button type="button" class="secondary" data-jump="diagnostik_awal">3. Diagnostik Awal</button>
             <button type="button" class="secondary" data-jump="nilai">4. Input Nilai</button>
             <button type="button" class="secondary" data-jump="harian">5. Rekap Harian</button>
           </div>
           <ol class="guide-list">
             <li><strong>Pilih TP di Data Mapel:</strong> Gunakan <strong>Check All</strong> untuk memilih seluruh TP pada filter kelas, atau centang manual satu per satu, lalu klik <strong>Simpan Mapel Aktif</strong>.</li>
-            <li><strong>Perangkat Pembelajaran:</strong> Kelola Ref CP, Kaldik, Draft TP/ATP, serta Prota &amp; Prosem (termasuk Export CSV) pada menu <strong>Perangkat (CP/Prota/Prosem)</strong>.</li>
+            <li><strong>Prota &amp; Prosem:</strong> Guru dapat melihat, mengunduh CSV, dan mencetak Prota &amp; Prosem. Pengolahan Ref CP, Kaldik, JP, dan Draft TP/ATP khusus Admin/Server.</li>
             <li><strong>Pemetaan Asesmen Awal:</strong> Buka <strong>Rekap Diagnostik (Awal)</strong>, pilih siswa &amp; semester, lalu isi skor awal. TP dengan nilai &le; 70 otomatis ditandai <em>Belum Tuntas</em>.</li>
             <li><strong>Intervensi &amp; Input Nilai Harian:</strong> Di <strong>Input Nilai</strong>, aktifkan <em>Fokus TP Belum Tuntas</em> bila ingin mengejar TP yang belum tuntas di asesmen awal.</li>
           </ol>
@@ -695,15 +700,27 @@
 
     const metaKey = (sekolahId) => `sipenilaian_meta_${String(sekolahId || 'DEFAULT').trim()}`;
     function loadSekolahMeta(sekolahId) {
-      try {
-        const raw = localStorage.getItem(metaKey(sekolahId));
-        return raw ? JSON.parse(raw) : {};
-      } catch (_) { return {}; }
+      try { const raw = localStorage.getItem(metaKey(sekolahId)); return raw ? JSON.parse(raw) : {}; } catch (_) { return {}; }
     }
     function saveSekolahMeta(sekolahId, meta) {
-      try {
-        localStorage.setItem(metaKey(sekolahId), JSON.stringify(meta));
-      } catch (_) {}
+      try { localStorage.setItem(metaKey(sekolahId), JSON.stringify(meta)); } catch (_) {}
+    }
+
+    function applyRoleVisibility() {
+      const admin = isAdmin();
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !admin));
+      $('guruReadonlyBanner').classList.toggle('hidden', admin);
+      $('quickPerangkatTitle').textContent = admin ? 'Perangkat (CP/Prota/Prosem)' : 'Prota & Prosem';
+      $('quickPerangkatSub').textContent = admin ? 'Ref CP, Kaldik, Draft ATP, Prota & Prosem' : 'Lihat & cetak Prota & Prosem siap pakai';
+      if (!admin) switchPerangkatTab('prota_prosem');
+    }
+
+    function switchPerangkatTab(target) {
+      const allowed = isAdmin() ? target : 'prota_prosem';
+      document.querySelectorAll('.perangkat-tab').forEach(b => {
+        b.className = (b.dataset.ptab === allowed ? 'primary' : 'secondary') + ' perangkat-tab';
+      });
+      document.querySelectorAll('.ptab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'ptab-' + allowed));
     }
 
     function initDeveloperContacts() {
@@ -839,12 +856,14 @@
     function stopAutoPolling() { clearInterval(syncEngine.pollTimer); syncEngine.pollTimer = null; }
 
     function switchPage(page) {
+      if (!isAdmin() && (page === 'bank' || page === 'users')) page = 'beranda';
       const btn = document.querySelector(`.nav-btn[data-page="${page}"]`);
       if (!btn) return;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       $('pageTitle').textContent = btn.textContent.replace(/^[^\s]+\s/, '');
       document.querySelectorAll('.page').forEach(p => p.classList.toggle('hidden', p.id !== 'page-' + page));
+      if (page === 'perangkat') applyRoleVisibility();
     }
 
     function showApp() {
@@ -856,7 +875,7 @@
       $('sbRole').textContent = `${u.role} • ${u.kelas}`;
       $('heroNama').textContent = u.nama_guru || u.username;
       $('userInfo').textContent = `${u.nama_guru} (${u.role}) • ${u.sekolah_id} • ${u.kelas}`;
-      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin()));
+      applyRoleVisibility();
       renderLicenseUI();
       renderAll();
     }
@@ -866,6 +885,8 @@
       if (res.license) state.session.license = res.license;
       syncEngine.lastVersion = res.data_version || '';
       state.data = { asesmen_awal: [], ...state.data, ...res.data };
+      if (res.data?.prota) state.perangkat.prota = res.data.prota;
+      if (res.data?.prosem) state.perangkat.prosem = res.data.prosem;
       if (isAdmin()) { try { const uRes = await listUsersApi(); state.users = uRes.users || []; } catch (_) {} }
       renderLicenseUI();
       renderAll();
@@ -1004,26 +1025,17 @@
 
         let badgeAwal = '<span class="badge">Belum Dipetakan</span>';
         if (skorAwal !== '') {
-          if (skorAwal <= KKM_TUNTAS) {
-            belumTuntas++;
-            badgeAwal = '<span class="badge err">Belum Tuntas (Intervensi)</span>';
-          } else {
-            badgeAwal = '<span class="badge ok">Tuntas Awal</span>';
-          }
+          if (skorAwal <= KKM_TUNTAS) { belumTuntas++; badgeAwal = '<span class="badge err">Belum Tuntas (Intervensi)</span>'; }
+          else { badgeAwal = '<span class="badge ok">Tuntas Awal</span>'; }
         }
 
         let progresText = '<span style="color:var(--muted);">Belum ada nilai harian</span>';
-        if (skorHarian !== null) {
-          progresText = skorHarian > KKM_TUNTAS
-            ? `<span class="badge ok">Tuntas (${skorHarian})</span>`
-            : `<span class="badge warn">Proses (${skorHarian})</span>`;
-        }
+        if (skorHarian !== null) progresText = skorHarian > KKM_TUNTAS ? `<span class="badge ok">Tuntas (${skorHarian})</span>` : `<span class="badge warn">Proses (${skorHarian})</span>`;
 
         return `<tr data-kode="${tp.kode_tp}" data-mapel="${tp.mapel}" data-sem="${tp.semester}" data-sekolah="${sw.sekolah_id || activeSekolahId()}">
           <td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td>
           <td class="tbl-num"><input type="number" min="0" max="100" class="v-awal" value="${skorAwal}" /></td>
-          <td>${badgeAwal}</td>
-          <td>${progresText}</td>
+          <td>${badgeAwal}</td><td>${progresText}</td>
         </tr>`;
       });
 
@@ -1066,10 +1078,7 @@
       let tps = getTpDipakai(sem, grade);
 
       if (onlyBelum) {
-        tps = tps.filter(tp => {
-          const a = findAwal(siswaId, tp.kode_tp, tp.semester);
-          return hasNum(a.nilai_awal) && Number(a.nilai_awal) <= KKM_TUNTAS;
-        });
+        tps = tps.filter(tp => { const a = findAwal(siswaId, tp.kode_tp, tp.semester); return hasNum(a.nilai_awal) && Number(a.nilai_awal) <= KKM_TUNTAS; });
         $('nilaiTargetInfo').textContent = `Target TP: ${tps.length} belum tuntas (awal)`;
       } else {
         $('nilaiTargetInfo').textContent = `Target TP: ${tps.length} aktif`;
@@ -1078,9 +1087,7 @@
       $('tblNilai').innerHTML = tps.map(tp => {
         const n = findNilai(siswaId, tp.kode_tp, tp.semester);
         const a = findAwal(siswaId, tp.kode_tp, tp.semester);
-        const statusAwal = hasNum(a.nilai_awal)
-          ? (Number(a.nilai_awal) <= KKM_TUNTAS ? `<span class="badge err">Awal ${a.nilai_awal}</span>` : `<span class="badge ok">Awal ${a.nilai_awal}</span>`)
-          : '<span class="badge">-</span>';
+        const statusAwal = hasNum(a.nilai_awal) ? (Number(a.nilai_awal) <= KKM_TUNTAS ? `<span class="badge err">Awal ${a.nilai_awal}</span>` : `<span class="badge ok">Awal ${a.nilai_awal}</span>`) : '<span class="badge">-</span>';
         return `<tr data-kode="${tp.kode_tp}" data-mapel="${tp.mapel}" data-sem="${tp.semester}" data-sekolah="${sw?.sekolah_id || activeSekolahId()}">
           <td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td><td>${statusAwal}</td>
           <td class="tbl-num"><input type="number" min="0" max="100" class="v-h" value="${n.nilai_harian ?? ''}" /></td>
@@ -1221,6 +1228,7 @@
       `).join('') || '<tr><td colspan="6">Belum ada data kaldik.</td></tr>';
       document.querySelectorAll('[data-del-kaldik]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (!isAdmin()) return;
           state.perangkat.kaldik.splice(Number(btn.dataset.delKaldik), 1);
           renderKaldikTable();
         });
@@ -1234,6 +1242,7 @@
       `).join('') || '<tr><td colspan="8">Belum ada draft ATP.</td></tr>';
       document.querySelectorAll('[data-rev-atp]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (!isAdmin()) return toast('Hanya Admin/Server yang dapat mengubah status ATP.');
           const item = state.perangkat.draft_atp[Number(btn.dataset.revAtp)];
           if (!item) return;
           item.status_review = 'REVIEWED';
@@ -1254,16 +1263,11 @@
     }
 
     document.querySelectorAll('.perangkat-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.ptab;
-        document.querySelectorAll('.perangkat-tab').forEach(b => {
-          b.className = (b.dataset.ptab === target ? 'primary' : 'secondary') + ' perangkat-tab';
-        });
-        document.querySelectorAll('.ptab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'ptab-' + target));
-      });
+      btn.addEventListener('click', () => switchPerangkatTab(btn.dataset.ptab));
     });
 
     $('btnSaveRefCp').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const item = {
           fase: $('cpFase').value, jenjang_kelas: $('cpKelas').value, mapel: $('cpMapel').value.trim(),
@@ -1278,6 +1282,7 @@
     });
 
     $('btnSyncRefCp').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const res = await syncRefCpFeedApi($('cpFeedUrl').value.trim());
         toast(`Sinkron CP selesai (${res.synced_count ?? 0} item).`);
@@ -1285,6 +1290,7 @@
     });
 
     $('btnAddKaldikRow').addEventListener('click', () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       state.perangkat.kaldik.push({
         sekolah_id: activeSekolahId() || $('skId').value.trim(),
         tahun_ajaran: $('kaldikTa').value.trim() || '2026/2027',
@@ -1297,6 +1303,7 @@
     });
 
     $('btnSaveKaldik').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const sid = activeSekolahId() || $('skId').value.trim();
         await saveKaldikApi(state.perangkat.kaldik, sid);
@@ -1305,6 +1312,7 @@
     });
 
     $('btnGenAtp').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const lines = ($('atpLines').value || '').split('\n').map(l => l.trim()).filter(Boolean);
         const kelas = $('atpKelas').value, mapel = $('atpMapel').value.trim(), sem = $('atpSem').value, jp = Number($('atpJp').value || 6);
@@ -1325,6 +1333,7 @@
     });
 
     $('btnPublishAtp').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const ready = state.perangkat.draft_atp.filter(d => d.status_review === 'REVIEWED');
         const source = ready.length ? ready : state.perangkat.draft_atp;
@@ -1340,54 +1349,52 @@
       } catch (err) { toast('Gagal publikasi ATP: ' + (err?.message || err)); }
     });
 
-    $('btnGenProtaProsem').addEventListener('click', async () => {
+    async function loadOrGenerateProtaProsem(allowGenerate) {
+      if (allowGenerate && !isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
+      const kelas = $('ppKelas').value, mapelFilter = $('ppMapel').value.trim(), sem = $('ppSem').value;
+      const jpPerMinggu = Math.max(1, Number($('ppJpMinggu').value || 5));
+      const sid = activeSekolahId() || $('skId').value.trim();
+
       try {
-        const kelas = $('ppKelas').value, mapelFilter = $('ppMapel').value.trim(), sem = $('ppSem').value;
-        const jpPerMinggu = Math.max(1, Number($('ppJpMinggu').value || 5));
-        const sid = activeSekolahId() || $('skId').value.trim();
-
-        try {
-          const res = await generateProtaProsemApi({ sekolah_id: sid, kelas, mapel: mapelFilter, semester: sem, jp_per_minggu: jpPerMinggu });
-          if (res?.prota && res?.prosem) {
-            state.perangkat.prota = res.prota;
-            state.perangkat.prosem = res.prosem;
-            renderProtaProsemTables();
-            $('ppWarningBox').classList.toggle('hidden', !res.jp_overflow_warning);
-            if (res.jp_overflow_warning) $('ppWarningBox').textContent = res.jp_overflow_warning;
-            return toast('Prota & Prosem berhasil dimuat dari server.');
-          }
-        } catch (_) {}
-
-        const tps = state.data.bank_mapel.filter(b =>
-          matchKelasRombel(b.jenjang_kelas, parseKelasRombel(kelas).grade, 'Semua') &&
-          (!mapelFilter || String(b.mapel).toLowerCase() === mapelFilter.toLowerCase()) &&
-          String(b.semester) === sem
-        );
-        const efektifWeeks = state.perangkat.kaldik.filter(k => k.semester === sem && k.status === 'EFEKTIF').length || 16;
-        const jpPerTp = 6;
-        state.perangkat.prota = tps.map(tp => ({ mapel: tp.mapel, semester: tp.semester, kode_tp: tp.kode_tp, deskripsi_tp: tp.deskripsi_tp, jp: jpPerTp }));
-        const totalJp = state.perangkat.prota.reduce((a, b) => a + b.jp, 0);
-        const kapasitasJp = efektifWeeks * jpPerMinggu;
-
-        const prosem = [];
-        let minggu = 1;
-        tps.forEach((tp, idx) => {
-          prosem.push({ minggu, mapel: tp.mapel, kode_tp: tp.kode_tp, jp: jpPerTp, jenis_slot: idx === 0 ? 'AWAL + FORMATIF' : 'FORMATIF', keterangan: 'Pembelajaran TP' });
-          minggu = Math.min(efektifWeeks, minggu + Math.max(1, Math.round(jpPerTp / jpPerMinggu)));
-        });
-        prosem.push({ minggu: efektifWeeks, mapel: mapelFilter || 'Semua', kode_tp: 'REM/SUM', jp: jpPerMinggu, jenis_slot: 'REMEDIAL / SUMATIF', keterangan: 'Pengayaan & evaluasi akhir semester' });
-        state.perangkat.prosem = prosem;
-        renderProtaProsemTables();
-
-        if (totalJp > kapasitasJp) {
-          $('ppWarningBox').classList.remove('hidden');
-          $('ppWarningBox').textContent = `Peringatan JP Overflow: Total JP (${totalJp}) melebihi kapasitas minggu efektif (${efektifWeeks} minggu × ${jpPerMinggu} JP = ${kapasitasJp} JP).`;
-        } else {
-          $('ppWarningBox').classList.add('hidden');
+        const res = await generateProtaProsemApi({ sekolah_id: sid, kelas, mapel: mapelFilter, semester: sem, jp_per_minggu: jpPerMinggu, mode: allowGenerate ? 'generate' : 'view' });
+        if (res?.prota && res?.prosem) {
+          state.perangkat.prota = res.prota;
+          state.perangkat.prosem = res.prosem;
+          renderProtaProsemTables();
+          $('ppWarningBox').classList.toggle('hidden', !isAdmin() || !res.jp_overflow_warning);
+          if (res.jp_overflow_warning) $('ppWarningBox').textContent = res.jp_overflow_warning;
+          return toast(allowGenerate ? 'Prota & Prosem berhasil digenerate.' : 'Prota & Prosem dimuat.');
         }
-        toast('Prota & Prosem berhasil digenerate.');
-      } catch (err) { toast('Gagal generate Prota/Prosem: ' + (err?.message || err)); }
-    });
+      } catch (_) {}
+
+      const tps = getTpDipakai(sem, parseKelasRombel(kelas).grade).filter(tp => !mapelFilter || String(tp.mapel).toLowerCase() === mapelFilter.toLowerCase());
+      const efektifWeeks = state.perangkat.kaldik.filter(k => k.semester === sem && k.status === 'EFEKTIF').length || 16;
+      const jpPerTp = 6;
+      state.perangkat.prota = tps.map(tp => ({ mapel: tp.mapel, semester: tp.semester, kode_tp: tp.kode_tp, deskripsi_tp: tp.deskripsi_tp, jp: jpPerTp }));
+      const totalJp = state.perangkat.prota.reduce((a, b) => a + b.jp, 0);
+      const kapasitasJp = efektifWeeks * jpPerMinggu;
+
+      const prosem = [];
+      let minggu = 1;
+      tps.forEach((tp, idx) => {
+        prosem.push({ minggu, mapel: tp.mapel, kode_tp: tp.kode_tp, jp: jpPerTp, jenis_slot: idx === 0 ? 'AWAL + FORMATIF' : 'FORMATIF', keterangan: 'Pembelajaran TP' });
+        minggu = Math.min(efektifWeeks, minggu + Math.max(1, Math.round(jpPerTp / jpPerMinggu)));
+      });
+      prosem.push({ minggu: efektifWeeks, mapel: mapelFilter || 'Semua', kode_tp: 'REM/SUM', jp: jpPerMinggu, jenis_slot: 'REMEDIAL / SUMATIF', keterangan: 'Pengayaan & evaluasi akhir semester' });
+      state.perangkat.prosem = prosem;
+      renderProtaProsemTables();
+
+      if (isAdmin() && totalJp > kapasitasJp) {
+        $('ppWarningBox').classList.remove('hidden');
+        $('ppWarningBox').textContent = `Peringatan JP Overflow: Total JP (${totalJp}) melebihi kapasitas minggu efektif (${efektifWeeks} minggu × ${jpPerMinggu} JP = ${kapasitasJp} JP).`;
+      } else {
+        $('ppWarningBox').classList.add('hidden');
+      }
+      toast(allowGenerate ? 'Prota & Prosem berhasil digenerate.' : 'Prota & Prosem siap ditampilkan.');
+    }
+
+    $('btnGenProtaProsem').addEventListener('click', () => loadOrGenerateProtaProsem(true));
+    $('btnMuatProtaProsem').addEventListener('click', () => loadOrGenerateProtaProsem(false));
 
     $('btnExportProtaCsv').addEventListener('click', () => {
       downloadCsv('prota.csv', ['Mapel', 'Semester', 'Kode TP', 'Deskripsi TP', 'JP'],
@@ -1427,12 +1434,7 @@
         const sekolahId = isAdmin() ? $('skId').value.trim() : state.session.user.sekolah_id;
         if (!sekolahId) return toast('Sekolah ID wajib diisi.');
         const sk = { sekolah_id: sekolahId, nama_sekolah: $('skNama').value, npsn: $('skNpsn').value, semester: $('skSemester').value, tahun_ajaran: $('skTa').value, kepala_sekolah: $('skKs').value, wali_kelas: $('skWali').value };
-        saveSekolahMeta(sekolahId, {
-          alamat: $('skAlamat').value,
-          nip_kepsek: $('skNipKs').value,
-          nip_wali: $('skNipWali').value,
-          tempat_tanggal: $('skTempatTgl').value
-        });
+        saveSekolahMeta(sekolahId, { alamat: $('skAlamat').value, nip_kepsek: $('skNipKs').value, nip_wali: $('skNipWali').value, tempat_tanggal: $('skTempatTgl').value });
         const idx = state.data.sekolah.findIndex(s => String(s.sekolah_id).trim() === sekolahId);
         if (idx >= 0) state.data.sekolah[idx] = sk; else state.data.sekolah.push(sk);
         renderAll();
@@ -1457,10 +1459,7 @@
     window.__delSiswa = async (id) => { state.data.siswa = state.data.siswa.filter(s => s.siswa_id !== id); renderAll(); if ($('autoSyncToggle').checked) enqueueSync(`del_siswa_${id}`, 'deleteSiswa', { siswa_id: id }, 200); else await deleteSiswaApi(id); toast('Siswa dihapus.'); };
 
     $('filterMapelKelas').addEventListener('change', renderMapelAktif);
-    $('chkMapelAll').addEventListener('change', (e) => {
-      document.querySelectorAll('.chk-mapel').forEach(chk => { chk.checked = e.target.checked; });
-      syncMapelCheckAllState();
-    });
+    $('chkMapelAll').addEventListener('change', (e) => { document.querySelectorAll('.chk-mapel').forEach(chk => { chk.checked = e.target.checked; }); syncMapelCheckAllState(); });
 
     $('btnSaveMapelAktif').addEventListener('click', async () => {
       try {
@@ -1469,8 +1468,7 @@
         const items = [...document.querySelectorAll('.chk-mapel')].map(chk => { const b = state.data.bank_mapel.find(x => x.bank_id === chk.dataset.id); return { sekolah_id: sekolahId, kelas: b.jenjang_kelas, semester: b.semester, bank_id: b.bank_id, mapel: b.mapel, aktif: chk.checked }; });
         state.data.mapel_aktif = state.data.mapel_aktif.filter(m => !(String(m.sekolah_id).trim() === sekolahId && (kelasFilter === 'Semua' || matchKelasRombel(m.kelas, kelasFilter, 'Semua')))).concat(items);
         renderAll();
-        if ($('autoSyncToggle').checked) enqueueSync(`mapel_${sekolahId}_${kelasFilter}`, 'saveMapelAktif', { items, sekolah_id: sekolahId, kelas: kelasFilter }, 300);
-        else await saveMapelAktifApi(items, { sekolah_id: sekolahId, kelas: kelasFilter });
+        if ($('autoSyncToggle').checked) enqueueSync(`mapel_${sekolahId}_${kelasFilter}`, 'saveMapelAktif', { items, sekolah_id: sekolahId, kelas: kelasFilter }, 300); else await saveMapelAktifApi(items, { sekolah_id: sekolahId, kelas: kelasFilter });
         toast('Mapel aktif tersimpan.');
       } catch (err) { toast('Gagal simpan mapel aktif: ' + (err?.message || err)); }
     });
@@ -1483,18 +1481,7 @@
     wirePair('awalKelas', 'awalRombel', 'awalSiswa', renderAsesmenAwal);
     ['awalSiswa', 'awalSemester'].forEach(id => $(id).addEventListener('change', renderAsesmenAwal));
 
-    const collectAwal = () => ({
-      siswaId: $('awalSiswa').value,
-      items: [...document.querySelectorAll('#tblAsesmenAwal tr[data-kode]')].map(tr => ({
-        sekolah_id: tr.dataset.sekolah || activeSekolahId(),
-        siswa_id: $('awalSiswa').value,
-        kode_tp: tr.dataset.kode,
-        mapel: tr.dataset.mapel,
-        semester: tr.dataset.sem,
-        nilai_awal: clampScore(tr.querySelector('.v-awal').value)
-      }))
-    });
-
+    const collectAwal = () => ({ siswaId: $('awalSiswa').value, items: [...document.querySelectorAll('#tblAsesmenAwal tr[data-kode]')].map(tr => ({ sekolah_id: tr.dataset.sekolah || activeSekolahId(), siswa_id: $('awalSiswa').value, kode_tp: tr.dataset.kode, mapel: tr.dataset.mapel, semester: tr.dataset.sem, nilai_awal: clampScore(tr.querySelector('.v-awal').value) })) });
     function applyAwalToState(items) {
       const list = state.data.asesmen_awal || (state.data.asesmen_awal = []);
       items.forEach(it => {
@@ -1503,70 +1490,29 @@
         if (idx >= 0) list[idx] = { ...list[idx], ...row }; else list.push(row);
       });
     }
-
-    $('tblAsesmenAwal').addEventListener('input', () => {
-      if (!$('autoSyncToggle').checked) return;
-      const p = collectAwal();
-      if (!p.siswaId || !p.items.length) return;
-      applyAwalToState(p.items);
-      enqueueSync(`awal_${p.siswaId}`, 'saveAsesmenAwalBatch', { items: p.items }, 1600);
-    });
-
+    $('tblAsesmenAwal').addEventListener('input', () => { if (!$('autoSyncToggle').checked) return; const p = collectAwal(); if (!p.siswaId || !p.items.length) return; applyAwalToState(p.items); enqueueSync(`awal_${p.siswaId}`, 'saveAsesmenAwalBatch', { items: p.items }, 1600); });
     $('btnSaveAwal').addEventListener('click', async () => {
       try {
-        const p = collectAwal();
-        if (!p.siswaId) return toast('Pilih siswa terlebih dahulu.');
-        if (!p.items.length) return toast('Tidak ada baris TP untuk disimpan.');
+        const p = collectAwal(); if (!p.siswaId) return toast('Pilih siswa terlebih dahulu.'); if (!p.items.length) return toast('Tidak ada baris TP untuk disimpan.');
         const fallbackSek = activeSekolahId() || state.session?.user?.sekolah_id || '';
         const items = p.items.map(it => ({ ...it, sekolah_id: String(it.sekolah_id || fallbackSek).trim() }));
-        applyAwalToState(items);
-        renderAsesmenAwal();
-        await saveAsesmenAwalBatchApi(items);
-        await syncFromServer().catch(() => {});
-        toast(`Tersimpan ${items.length} pemetaan asesmen awal.`);
-      } catch (err) {
-        toast('Gagal simpan asesmen awal: ' + (err?.message || err));
-      }
+        applyAwalToState(items); renderAsesmenAwal(); await saveAsesmenAwalBatchApi(items); await syncFromServer().catch(() => {}); toast(`Tersimpan ${items.length} pemetaan asesmen awal.`);
+      } catch (err) { toast('Gagal simpan asesmen awal: ' + (err?.message || err)); }
     });
 
     wirePair('nilKelas', 'nilRombel', 'nilSiswa', renderNilaiTable);
     ['nilSemester', 'unlockSts', 'unlockAsas', 'onlyBelumTuntas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
     $('nilSiswa').addEventListener('change', renderNilaiTable);
 
-    const collectNilai = () => ({
-      siswaId: $('nilSiswa').value,
-      items: [...document.querySelectorAll('#tblNilai tr[data-kode]')].map(tr => ({
-        sekolah_id: tr.dataset.sekolah || activeSekolahId(),
-        siswa_id: $('nilSiswa').value,
-        kode_tp: tr.dataset.kode,
-        mapel: tr.dataset.mapel,
-        semester: tr.dataset.sem,
-        nilai_harian: clampScore(tr.querySelector('.v-h').value),
-        nilai_sts: clampScore(tr.querySelector('.v-sts').value),
-        nilai_asas: clampScore(tr.querySelector('.v-asas').value)
-      }))
-    });
-
-    $('tblNilai').addEventListener('input', () => {
-      if (!$('autoSyncToggle').checked) return;
-      const p = collectNilai();
-      if (!p.siswaId || !p.items.length) return;
-      enqueueSync(`nilai_${p.siswaId}`, 'saveNilaiBatch', { items: p.items, unlock_sts: $('unlockSts').checked, unlock_asas: $('unlockAsas').checked }, 1800);
-    });
-
+    const collectNilai = () => ({ siswaId: $('nilSiswa').value, items: [...document.querySelectorAll('#tblNilai tr[data-kode]')].map(tr => ({ sekolah_id: tr.dataset.sekolah || activeSekolahId(), siswa_id: $('nilSiswa').value, kode_tp: tr.dataset.kode, mapel: tr.dataset.mapel, semester: tr.dataset.sem, nilai_harian: clampScore(tr.querySelector('.v-h').value), nilai_sts: clampScore(tr.querySelector('.v-sts').value), nilai_asas: clampScore(tr.querySelector('.v-asas').value) })) });
+    $('tblNilai').addEventListener('input', () => { if (!$('autoSyncToggle').checked) return; const p = collectNilai(); if (!p.siswaId || !p.items.length) return; enqueueSync(`nilai_${p.siswaId}`, 'saveNilaiBatch', { items: p.items, unlock_sts: $('unlockSts').checked, unlock_asas: $('unlockAsas').checked }, 1800); });
     $('btnSaveNilai').addEventListener('click', async () => {
       try {
-        const p = collectNilai();
-        if (!p.siswaId) return toast('Pilih siswa terlebih dahulu.');
-        if (!p.items.length) return toast('Tidak ada baris nilai untuk disimpan.');
+        const p = collectNilai(); if (!p.siswaId) return toast('Pilih siswa terlebih dahulu.'); if (!p.items.length) return toast('Tidak ada baris nilai untuk disimpan.');
         const fallbackSek = activeSekolahId() || state.session?.user?.sekolah_id || '';
         const items = p.items.map(it => ({ ...it, sekolah_id: String(it.sekolah_id || fallbackSek).trim() }));
-        await saveNilaiBatchApi(items, { unlock_sts: $('unlockSts').checked, unlock_asas: $('unlockAsas').checked });
-        await syncFromServer().catch(() => {});
-        toast(`Tersimpan ${items.length} baris nilai.`);
-      } catch (err) {
-        toast('Gagal simpan nilai: ' + (err?.message || err));
-      }
+        await saveNilaiBatchApi(items, { unlock_sts: $('unlockSts').checked, unlock_asas: $('unlockAsas').checked }); await syncFromServer().catch(() => {}); toast(`Tersimpan ${items.length} baris nilai.`);
+      } catch (err) { toast('Gagal simpan nilai: ' + (err?.message || err)); }
     });
 
     wirePair('diagKelas', 'diagRombel', 'diagSiswa', renderDiagnostik);
@@ -1575,6 +1521,7 @@
     ['rapSiswa', 'rapJenis', 'absSakit', 'absIzin', 'absAlpha', 'rapEkskul', 'rapKokurikuler', 'rapCatatan'].forEach(id => $(id).addEventListener('change', renderRaport));
 
     $('btnAddBank').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const item = { bank_id: 'BNK-' + Date.now(), jenjang_kelas: $('bnKelas').value, mapel: $('bnMapel').value, semester: $('bnSemester').value, kode_tp: $('bnKode').value, deskripsi_tp: $('bnDesk').value };
         if (!item.mapel || !item.deskripsi_tp) return toast('Mapel dan Deskripsi TP wajib diisi.');
@@ -1583,9 +1530,10 @@
         toast('TP tersimpan.');
       } catch (err) { toast('Gagal simpan TP: ' + (err?.message || err)); }
     });
-    window.__delBank = async (id) => { state.data.bank_mapel = state.data.bank_mapel.filter(b => b.bank_id !== id); renderAll(); if ($('autoSyncToggle').checked) enqueueSync(`del_bank_${id}`, 'deleteBankMapel', { bank_id: id }, 200); else await deleteBankMapelApi(id); toast('TP dihapus.'); };
+    window.__delBank = async (id) => { if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.'); state.data.bank_mapel = state.data.bank_mapel.filter(b => b.bank_id !== id); renderAll(); if ($('autoSyncToggle').checked) enqueueSync(`del_bank_${id}`, 'deleteBankMapel', { bank_id: id }, 200); else await deleteBankMapelApi(id); toast('TP dihapus.'); };
 
     $('btnSaveUser').addEventListener('click', async () => {
+      if (!isAdmin()) return toast('Akses ditolak: khusus Admin/Server.');
       try {
         const t = $('usrKelasTingkat').value;
         const user = { username: $('usrName').value, password: $('usrPass').value, nama_guru: $('usrGuru').value, sekolah_id: $('usrSekolah').value, kelas: t === 'ALL' ? 'ALL' : formatKelasRombel(t, $('usrRombel').value), role: $('usrRole').value, status: 'AKTIF' };
