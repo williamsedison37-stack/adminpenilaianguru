@@ -44,7 +44,7 @@
 
     /* ===== DASHBOARD ===== */
     .app { display: flex; min-height: 100vh; }
-    .sidebar { width: 252px; background: linear-gradient(180deg, #1d4976 0%, #153659 100%); color: #fff; padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+    .sidebar { width: 256px; background: linear-gradient(180deg, #1d4976 0%, #153659 100%); color: #fff; padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
     .sb-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid rgba(255,255,255,.14); }
     .sb-brand-ico { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,.16); display: grid; place-items: center; font-size: 17px; }
     .sb-brand-t { font-weight: 700; font-size: 14px; line-height: 1.15; }
@@ -66,6 +66,8 @@
     .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.lic { background: #dcfce7; color: #166534; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
 
     .welcome-banner {
@@ -107,7 +109,8 @@
     table.ui-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.ui-table th, table.ui-table td { border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; padding: 9px 10px; text-align: left; vertical-align: middle; }
     table.ui-table th { background: #f8fafc; font-weight: 700; position: sticky; top: 0; z-index: 2; }
-    .tbl-num { width: 78px; text-align: center; }
+    .tbl-num { width: 84px; text-align: center; }
+    .toolbar-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
 
     .toast { position: fixed; right: 18px; bottom: 18px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 150; max-width: 420px; }
 
@@ -209,8 +212,9 @@
       <button class="nav-btn" data-page="sekolah">🏫 Data Sekolah</button>
       <button class="nav-btn" data-page="siswa">👥 Data Siswa</button>
       <button class="nav-btn" data-page="mapel">📘 Data Mapel</button>
+      <button class="nav-btn" data-page="diagnostik_awal">🧭 Rekap Diagnostik (Awal)</button>
       <button class="nav-btn" data-page="nilai">📝 Input Nilai</button>
-      <button class="nav-btn" data-page="diagnostik">📊 Rekap Diagnostik</button>
+      <button class="nav-btn" data-page="harian">📊 Rekap Harian</button>
       <button class="nav-btn" data-page="raport">📄 Raport STS / ASAS</button>
       <button class="nav-btn" data-page="panduan">❓ Panduan Guru</button>
 
@@ -247,23 +251,24 @@
             <div id="heroNama" style="font-size:24px;font-weight:700;margin:2px 0 6px;">Pengguna</div>
             <div id="heroMeta" style="font-size:13px;color:#e0f2fe;">Sekolah &bull; Kelas &bull; Semester &bull; TA</div>
           </div>
-          <button id="btnMulaiInput" type="button" class="welcome-btn">📝 Mulai Input Nilai</button>
+          <button id="btnMulaiInput" type="button" class="welcome-btn">🧭 Mulai Asesmen Awal</button>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card"><div><div class="kpi-lbl">Jumlah Siswa</div><div id="kpiSiswa" class="kpi-val">0</div></div><div class="kpi-ico">👥</div></div>
           <div class="kpi-card"><div><div class="kpi-lbl">Mapel Aktif</div><div id="kpiMapel" class="kpi-val">0</div></div><div class="kpi-ico">📘</div></div>
           <div class="kpi-card"><div><div class="kpi-lbl">Jumlah TP Aktif</div><div id="kpiBank" class="kpi-val">0</div></div><div class="kpi-ico">☰</div></div>
-          <div class="kpi-card"><div><div class="kpi-lbl">Nilai TP &le; 70</div><div id="kpiRemedial" class="kpi-val" style="color:var(--danger);">0</div></div><div class="kpi-ico warn">▲</div></div>
+          <div class="kpi-card"><div><div class="kpi-lbl">TP Belum Tuntas (&le; 70)</div><div id="kpiRemedial" class="kpi-val" style="color:var(--danger);">0</div></div><div class="kpi-ico warn">▲</div></div>
         </div>
 
         <div style="font-size:14px;font-weight:700;margin-bottom:10px;">Menu Cepat</div>
         <div class="quick-grid">
           <button type="button" class="quick-card" data-jump="sekolah"><div class="quick-ico">🏫</div><div><div style="font-weight:700;">Data Sekolah</div><div style="font-size:12px;color:var(--muted);">Atur sekolah, semester &amp; tapel</div></div></button>
           <button type="button" class="quick-card" data-jump="siswa"><div class="quick-ico">👥</div><div><div style="font-weight:700;">Data Siswa</div><div style="font-size:12px;color:var(--muted);">Tambah, edit &amp; hapus siswa</div></div></button>
-          <button type="button" class="quick-card" data-jump="mapel"><div class="quick-ico">📘</div><div><div style="font-weight:700;">Data Mapel</div><div style="font-size:12px;color:var(--muted);">Pilih TP dari bank data master</div></div></button>
+          <button type="button" class="quick-card" data-jump="mapel"><div class="quick-ico">📘</div><div><div style="font-weight:700;">Data Mapel</div><div style="font-size:12px;color:var(--muted);">Pilih TP (bisa Check All / manual)</div></div></button>
+          <button type="button" class="quick-card" data-jump="diagnostik_awal"><div class="quick-ico">🧭</div><div><div style="font-weight:700;">Rekap Diagnostik (Awal)</div><div style="font-size:12px;color:var(--muted);">Pemetaan awal semester &amp; TP belum tuntas</div></div></button>
           <button type="button" class="quick-card" data-jump="nilai"><div class="quick-ico">📝</div><div><div style="font-weight:700;">Input Nilai</div><div style="font-size:12px;color:var(--muted);">Nilai harian TP, STS &amp; ASAS</div></div></button>
-          <button type="button" class="quick-card" data-jump="diagnostik"><div class="quick-ico">📊</div><div><div style="font-weight:700;">Rekap Diagnostik</div><div style="font-size:12px;color:var(--muted);">Sebaran &amp; tindak lanjut siswa</div></div></button>
+          <button type="button" class="quick-card" data-jump="harian"><div class="quick-ico">📊</div><div><div style="font-weight:700;">Rekap Harian</div><div style="font-size:12px;color:var(--muted);">Pantau ketuntasan TP harian siswa</div></div></button>
           <button type="button" class="quick-card" data-jump="raport"><div class="quick-ico">📄</div><div><div style="font-weight:700;">Raport STS / ASAS</div><div style="font-size:12px;color:var(--muted);">Pratinjau &amp; cetak PDF raport</div></div></button>
         </div>
 
@@ -319,17 +324,64 @@
         </div>
       </section>
 
-      <!-- DATA MAPEL -->
+      <!-- DATA MAPEL (DENGAN CHECK ALL & MANUAL) -->
       <section id="page-mapel" class="page hidden">
         <div class="card">
-          <div class="row-actions" style="margin-bottom:12px;">
-            <label style="margin:0;">Kelas (Master TP):</label><select id="filterMapelKelas" style="max-width:180px;"></select>
+          <div class="toolbar-bar">
+            <div class="row-actions">
+              <label style="margin:0;">Kelas (Master TP):</label>
+              <select id="filterMapelKelas" style="max-width:180px;"></select>
+              <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink);">
+                <input type="checkbox" id="chkMapelAll" style="width:auto;" /> Check All (Pilih / Batal Semua)
+              </label>
+            </div>
+            <span id="mapelSelectedInfo" class="badge">0 / 0 TP dipilih</span>
           </div>
           <div class="table-scroll">
-            <table class="ui-table"><thead><tr><th class="tbl-num">Pakai</th><th>Kelas</th><th>Mapel</th><th>Semester</th><th>Kode TP</th><th>Deskripsi TP</th></tr></thead><tbody id="tblMapelAktif"></tbody></table>
+            <table class="ui-table">
+              <thead><tr><th class="tbl-num">Pakai</th><th>Kelas</th><th>Mapel</th><th>Semester</th><th>Kode TP</th><th>Deskripsi TP</th></tr></thead>
+              <tbody id="tblMapelAktif"></tbody>
+            </table>
           </div>
           <div style="margin-top:12px;"><button id="btnSaveMapelAktif" type="button" class="primary">Simpan Mapel Aktif</button></div>
         </div>
+      </section>
+
+      <!-- REKAP DIAGNOSTIK (ASESMEN AWAL SEMESTER) -->
+      <section id="page-diagnostik_awal" class="page hidden">
+        <div class="card no-print">
+          <div class="grid">
+            <div><label>Kelas</label><select id="awalKelas"></select></div>
+            <div><label>Rombel</label><select id="awalRombel"></select></div>
+            <div><label>Pilih Siswa</label><select id="awalSiswa"></select></div>
+            <div><label>Semester</label><select id="awalSemester"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option><option value="Semua">Semua</option></select></div>
+          </div>
+          <div class="row-actions" style="margin-top:12px;justify-content:space-between;">
+            <div class="row-actions">
+              <button id="btnSaveAwal" type="button" class="primary">Simpan Asesmen Awal</button>
+              <button type="button" class="secondary" onclick="window.print()">Cetak Pemetaan Awal PDF</button>
+            </div>
+            <span id="awalSummaryBadge" class="badge warn">0 TP Belum Tuntas</span>
+          </div>
+        </div>
+        <div class="card no-print">
+          <div class="table-scroll">
+            <table class="ui-table">
+              <thead>
+                <tr>
+                  <th>Mapel</th>
+                  <th>Kode TP</th>
+                  <th>Deskripsi TP</th>
+                  <th class="tbl-num">Skor Awal</th>
+                  <th>Pemetaan Awal</th>
+                  <th>Progres Harian Terkini</th>
+                </tr>
+              </thead>
+              <tbody id="tblAsesmenAwal"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="awalPrintArea" class="card"></div>
       </section>
 
       <!-- INPUT NILAI -->
@@ -341,15 +393,19 @@
             <div><label>Pilih Siswa</label><select id="nilSiswa"></select></div>
             <div><label>Semester</label><select id="nilSemester"><option value="Semua">Semua</option><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
           </div>
-          <div class="row-actions" style="margin-top:10px;">
-            <label style="margin:0;"><input type="checkbox" id="unlockSts" style="width:auto;" /> Buka Kunci STS</label>
-            <label style="margin:0;"><input type="checkbox" id="unlockAsas" style="width:auto;" /> Buka Kunci ASAS</label>
+          <div class="row-actions" style="margin-top:10px;justify-content:space-between;">
+            <div class="row-actions">
+              <label style="margin:0;"><input type="checkbox" id="unlockSts" style="width:auto;" /> Buka Kunci STS</label>
+              <label style="margin:0;"><input type="checkbox" id="unlockAsas" style="width:auto;" /> Buka Kunci ASAS</label>
+              <label style="margin:0;"><input type="checkbox" id="onlyBelumTuntas" style="width:auto;" /> Fokus TP Belum Tuntas (Asesmen Awal)</label>
+            </div>
+            <span id="nilaiTargetInfo" class="badge">Target TP: semua aktif</span>
           </div>
         </div>
         <div class="card">
           <div class="table-scroll">
             <table class="ui-table">
-              <thead><tr><th>Mapel</th><th>Kode TP</th><th>Deskripsi TP</th><th class="tbl-num">Harian</th><th class="tbl-num">STS</th><th class="tbl-num">ASAS</th></tr></thead>
+              <thead><tr><th>Mapel</th><th>Kode TP</th><th>Deskripsi TP</th><th>Status Awal</th><th class="tbl-num">Harian</th><th class="tbl-num">STS</th><th class="tbl-num">ASAS</th></tr></thead>
               <tbody id="tblNilai"></tbody>
             </table>
           </div>
@@ -357,8 +413,8 @@
         </div>
       </section>
 
-      <!-- REKAP DIAGNOSTIK -->
-      <section id="page-diagnostik" class="page hidden">
+      <!-- REKAP HARIAN (GANTI NAMA DARI REKAP DIAGNOSTIK) -->
+      <section id="page-harian" class="page hidden">
         <div class="card no-print">
           <div class="row-actions">
             <select id="diagKelas" style="max-width:155px;"></select>
@@ -403,24 +459,22 @@
         <div class="card">
           <h3 style="margin:0 0 6px;">Tutorial Penginputan untuk Guru</h3>
           <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
-            Panduan singkat di dalam aplikasi agar pengisian data sekolah, siswa, TP, dan nilai berjalan tertib dan tersinkron ke Google Sheets.
+            Alur yang disarankan: pilih TP di Data Mapel (bisa Check All), petakan siswa di Rekap Diagnostik (Awal), pantau ketuntasan di Input Nilai &amp; Rekap Harian, lalu cetak Raport.
           </p>
           <div class="row-actions" style="margin-bottom:14px;">
-            <button type="button" class="primary" data-jump="sekolah">1. Data Sekolah</button>
-            <button type="button" class="secondary" data-jump="siswa">2. Data Siswa</button>
-            <button type="button" class="secondary" data-jump="mapel">3. Data Mapel</button>
-            <button type="button" class="secondary" data-jump="nilai">4. Input Nilai</button>
+            <button type="button" class="primary" data-jump="mapel">1. Data Mapel</button>
+            <button type="button" class="secondary" data-jump="diagnostik_awal">2. Diagnostik Awal</button>
+            <button type="button" class="secondary" data-jump="nilai">3. Input Nilai</button>
+            <button type="button" class="secondary" data-jump="harian">4. Rekap Harian</button>
           </div>
           <ol class="guide-list">
-            <li><strong>Login &amp; Cek Identitas:</strong> Masuk dengan akun guru. Pastikan nama, sekolah, semester, dan tahun ajaran di <em>sidebar</em> serta banner Beranda sudah sesuai.</li>
-            <li><strong>Pilih Kelas &amp; Rombel dengan Tepat:</strong> Jika mengampu lebih dari satu rombel, selalu cek filter <strong>Kelas</strong> dan <strong>Rombel</strong> sebelum menambah siswa atau membuka daftar nilai.</li>
-            <li><strong>Lengkapi Data Pendukung:</strong> Isi identitas pada <strong>Data Sekolah</strong>, tambahkan murid di <strong>Data Siswa</strong>, lalu centang <strong>Pakai</strong> pada TP di <strong>Data Mapel</strong> dan klik <strong>Simpan Mapel Aktif</strong>.</li>
-            <li><strong>Input Nilai Harian, STS &amp; ASAS:</strong> Buka <strong>Input Nilai</strong>, pilih siswa dan semester, lalu isi nilai pada tabel (<em>scroll</em> ke bawah jika TP banyak).</li>
-            <li><strong>Kunci &amp; Buka Kunci (Unlock) STS / ASAS:</strong> Nilai ujian yang sudah tersimpan terkunci otomatis. Centang <strong>Buka Kunci STS</strong> atau <strong>Buka Kunci ASAS</strong> hanya saat diperlukan (atau koordinasikan dengan Admin/Server jika dibatasi).</li>
-            <li><strong>Sinkronisasi &amp; Antrean Offline:</strong> Biarkan <strong>Auto-Sync Sheets</strong> aktif atau klik <strong>Simpan Nilai</strong>. Bila badge menampilkan <strong>Antrean Offline</strong>, lanjutkan input; data akan terkirim otomatis saat sinyal pulih.</li>
+            <li><strong>Pilih TP di Data Mapel:</strong> Gunakan <strong>Check All</strong> untuk memilih seluruh TP pada filter kelas, atau centang manual satu per satu, lalu klik <strong>Simpan Mapel Aktif</strong>.</li>
+            <li><strong>Pemetaan Asesmen Awal:</strong> Buka <strong>Rekap Diagnostik (Awal)</strong>, pilih siswa &amp; semester, lalu isi skor awal. TP dengan nilai &le; 70 otomatis ditandai <em>Belum Tuntas</em>.</li>
+            <li><strong>Intervensi &amp; Input Nilai Harian:</strong> Di <strong>Input Nilai</strong>, aktifkan <em>Fokus TP Belum Tuntas</em> bila ingin mengejar TP yang belum tuntas di asesmen awal.</li>
+            <li><strong>Pantau Rekap Harian:</strong> Buka <strong>Rekap Harian</strong> untuk melihat sebaran nilai harian, rata-rata, dan status ketuntasan siswa per TP.</li>
           </ol>
           <div class="guide-note">
-            <strong>Tips Cetak PDF:</strong> Gunakan orientasi <strong>Portrait</strong> dan kertas <strong>A4</strong>. Untuk cetak massal rapor/rekap, disarankan memakai browser laptop/komputer.
+            <strong>Tips Cetak PDF:</strong> Gunakan orientasi <strong>Portrait</strong> dan kertas <strong>A4</strong>.
           </div>
         </div>
 
@@ -473,18 +527,11 @@
   <script>
     window.addEventListener('error', (e) => {
       const t = document.getElementById('toast');
-      if (t) {
-        t.textContent = 'Error JS: ' + (e.message || 'cek Console F12');
-        t.classList.remove('hidden');
-      }
+      if (t) { t.textContent = 'Error JS: ' + (e.message || 'cek Console F12'); t.classList.remove('hidden'); }
     });
     window.addEventListener('unhandledrejection', (e) => {
       const t = document.getElementById('toast');
-      if (t) {
-        const msg = e.reason?.message || String(e.reason || 'Promise gagal');
-        t.textContent = 'Error Async: ' + msg;
-        t.classList.remove('hidden');
-      }
+      if (t) { const msg = e.reason?.message || String(e.reason || 'Promise gagal'); t.textContent = 'Error Async: ' + msg; t.classList.remove('hidden'); }
     });
   </script>
 
@@ -498,9 +545,10 @@
       listUsersApi, upsertUserApi, upsertBankMapelApi, deleteBankMapelApi, apiRequest
     } from './api.js';
 
+    const KKM_TUNTAS = 70;
     const state = {
       session: null, selectedSekolahId: '', users: [], license: evaluateLicense(),
-      data: { bank_mapel: [], sekolah: [], siswa: [], mapel_aktif: [], nilai_tp: [] }
+      data: { bank_mapel: [], sekolah: [], siswa: [], mapel_aktif: [], nilai_tp: [], asesmen_awal: [] }
     };
     const syncEngine = { timer: null, pollTimer: null, queue: [], flushing: false, lastVersion: '', storageKey: () => `sipenilaian_sync_queue_${state.session?.user?.username || 'guest'}` };
 
@@ -592,7 +640,7 @@
 
     function loadQueue() { try { syncEngine.queue = JSON.parse(localStorage.getItem(syncEngine.storageKey()) || '[]'); } catch (_) { syncEngine.queue = []; } }
     function saveQueue() { try { localStorage.setItem(syncEngine.storageKey(), JSON.stringify(syncEngine.queue)); } catch (_) {} }
-    const isEditingNilai = () => Boolean(document.activeElement && document.activeElement.closest('#tblNilai'));
+    const isEditingNilai = () => Boolean(document.activeElement && (document.activeElement.closest('#tblNilai') || document.activeElement.closest('#tblAsesmenAwal')));
 
     function enqueueSync(taskKey, action, payload, delayMs = 900) {
       loadQueue();
@@ -632,7 +680,7 @@
           if (res.license) state.session.license = res.license;
           if (res.data_version && res.data_version !== syncEngine.lastVersion) {
             syncEngine.lastVersion = res.data_version;
-            state.data = { ...state.data, ...res.data };
+            state.data = { asesmen_awal: [], ...state.data, ...res.data };
             renderAll();
             toast('Data terbaru ditarik dari Google Sheets.');
           }
@@ -668,7 +716,7 @@
       const res = await getBootstrapData(isAdmin() ? (state.selectedSekolahId || 'ALL') : state.session.user.sekolah_id);
       if (res.license) state.session.license = res.license;
       syncEngine.lastVersion = res.data_version || '';
-      state.data = { ...state.data, ...res.data };
+      state.data = { asesmen_awal: [], ...state.data, ...res.data };
       if (isAdmin()) { try { const uRes = await listUsersApi(); state.users = uRes.users || []; } catch (_) {} }
       renderLicenseUI();
       renderAll();
@@ -693,6 +741,20 @@
       return activeRows.length ? new Set(activeRows.map(m => m.bank_id)) : new Set(state.data.bank_mapel.map(b => b.bank_id));
     }
 
+    const findAwal = (siswaId, kodeTp, sem) =>
+      (state.data.asesmen_awal || []).find(a =>
+        String(a.siswa_id).trim() === String(siswaId).trim() &&
+        String(a.kode_tp).trim() === String(kodeTp).trim() &&
+        (!sem || sem === 'Semua' || String(a.semester).trim() === String(sem).trim())
+      ) || {};
+
+    const findNilai = (siswaId, kodeTp, sem) =>
+      state.data.nilai_tp.find(n =>
+        String(n.siswa_id).trim() === String(siswaId).trim() &&
+        String(n.kode_tp).trim() === String(kodeTp).trim() &&
+        (!sem || sem === 'Semua' || String(n.semester).trim() === String(sem).trim())
+      ) || {};
+
     function renderAll() {
       renderAdminSekolahOptions();
       const sk = getActiveSekolah();
@@ -700,7 +762,8 @@
       const siswaScoped = id ? state.data.siswa.filter(s => String(s.sekolah_id).trim() === id) : state.data.siswa;
       const setAktif = aktifBankIds();
       const activeMapels = new Set(state.data.bank_mapel.filter(b => setAktif.has(b.bank_id)).map(b => b.mapel));
-      const remedialCount = state.data.nilai_tp.filter(n => (!id || String(n.sekolah_id).trim() === id) && hasNum(n.nilai_harian) && Number(n.nilai_harian) <= 70).length;
+      const belumTuntasAwal = (state.data.asesmen_awal || []).filter(a => (!id || String(a.sekolah_id).trim() === id) && hasNum(a.nilai_awal) && Number(a.nilai_awal) <= KKM_TUNTAS).length;
+      const remedialHarian = state.data.nilai_tp.filter(n => (!id || String(n.sekolah_id).trim() === id) && hasNum(n.nilai_harian) && Number(n.nilai_harian) <= KKM_TUNTAS).length;
 
       $('sbSekolah').textContent = sk.nama_sekolah || id || 'Semua Sekolah';
       $('sbSem').textContent = `Sem ${sk.semester || 'Ganjil'}`;
@@ -711,12 +774,12 @@
       $('kpiSiswa').textContent = siswaScoped.length;
       $('kpiMapel').textContent = activeMapels.size;
       $('kpiBank').textContent = setAktif.size;
-      $('kpiRemedial').textContent = remedialCount;
+      $('kpiRemedial').textContent = belumTuntasAwal || remedialHarian;
       $('adminBankCount').textContent = `${state.data.bank_mapel.length} Tujuan Pembelajaran (TP) master tersimpan`;
       $('adminUserCount').textContent = `${state.users.length} akun pengguna terdaftar`;
 
-      ['filterSiswaKelas', 'filterMapelKelas', 'nilKelas', 'diagKelas', 'rapKelas'].forEach(elId => populateKelasSelect($(elId)));
-      ['filterSiswaRombel', 'nilRombel', 'diagRombel', 'rapRombel'].forEach(elId => populateRombelSelect($(elId), $(elId.replace('Rombel', 'Kelas')).value, siswaScoped));
+      ['filterSiswaKelas', 'filterMapelKelas', 'awalKelas', 'nilKelas', 'diagKelas', 'rapKelas'].forEach(elId => populateKelasSelect($(elId)));
+      ['filterSiswaRombel', 'awalRombel', 'nilRombel', 'diagRombel', 'rapRombel'].forEach(elId => populateRombelSelect($(elId), $(elId.replace('Rombel', 'Kelas')).value, siswaScoped));
 
       $('skId').value = id || sk.sekolah_id || '';
       $('skNama').value = sk.nama_sekolah || '';
@@ -726,8 +789,8 @@
       $('skKs').value = sk.kepala_sekolah || '';
       $('skWali').value = sk.wali_kelas || '';
 
-      renderSiswa(); renderMapelAktif(); renderNilaiSelectors(); renderNilaiTable();
-      renderDiagnostik(); renderRaport(); renderBank(); renderUsers();
+      renderSiswa(); renderMapelAktif(); renderNilaiSelectors();
+      renderAsesmenAwal(); renderNilaiTable(); renderDiagnostik(); renderRaport(); renderBank(); renderUsers();
     }
 
     function renderSiswa() {
@@ -736,10 +799,22 @@
       $('tblSiswa').innerHTML = list.map(s => `<tr><td>${s.sekolah_id}</td><td>${s.kelas}</td><td>${s.nis || ''}</td><td>${s.nisn || ''}</td><td>${s.nama_siswa}</td><td><button class="danger" onclick="window.__delSiswa('${s.siswa_id}')">Hapus</button></td></tr>`).join('') || '<tr><td colspan="6">Belum ada siswa.</td></tr>';
     }
 
+    function syncMapelCheckAllState() {
+      const chks = [...document.querySelectorAll('.chk-mapel')];
+      const checkedCount = chks.filter(c => c.checked).length;
+      const master = $('chkMapelAll');
+      if (!master) return;
+      master.checked = chks.length > 0 && checkedCount === chks.length;
+      master.indeterminate = checkedCount > 0 && checkedCount < chks.length;
+      $('mapelSelectedInfo').textContent = `${checkedCount} / ${chks.length} TP dipilih`;
+    }
+
     function renderMapelAktif() {
       const setAktif = aktifBankIds();
       const list = state.data.bank_mapel.filter(b => matchKelasRombel(b.jenjang_kelas, $('filterMapelKelas').value, 'Semua'));
       $('tblMapelAktif').innerHTML = list.map(b => `<tr><td class="tbl-num"><input type="checkbox" class="chk-mapel" data-id="${b.bank_id}" ${setAktif.has(b.bank_id) ? 'checked' : ''} /></td><td>${b.jenjang_kelas}</td><td>${b.mapel}</td><td>${b.semester}</td><td>${b.kode_tp}</td><td>${b.deskripsi_tp}</td></tr>`).join('') || '<tr><td colspan="6">Belum ada TP.</td></tr>';
+      document.querySelectorAll('.chk-mapel').forEach(chk => chk.addEventListener('change', syncMapelCheckAllState));
+      syncMapelCheckAllState();
     }
 
     function fillSelect(id, items, valKey, labelKey) {
@@ -750,13 +825,80 @@
 
     const scopedSiswa = (g, r) => { const id = activeSekolahId(); return state.data.siswa.filter(s => (!id || String(s.sekolah_id).trim() === id) && matchKelasRombel(s.kelas, g, r)); };
     function renderNilaiSelectors() {
+      fillSelect('awalSiswa', scopedSiswa($('awalKelas').value, $('awalRombel').value), 'siswa_id', 'nama_siswa');
       fillSelect('nilSiswa', scopedSiswa($('nilKelas').value, $('nilRombel').value), 'siswa_id', 'nama_siswa');
       fillSelect('diagSiswa', scopedSiswa($('diagKelas').value, $('diagRombel').value), 'siswa_id', 'nama_siswa');
       fillSelect('rapSiswa', scopedSiswa($('rapKelas').value, $('rapRombel').value), 'siswa_id', 'nama_siswa');
     }
 
     const getTpDipakai = (sem = 'Semua', grade = 'Semua') => { const setAktif = aktifBankIds(); return state.data.bank_mapel.filter(b => setAktif.has(b.bank_id) && (sem === 'Semua' || b.semester === sem) && matchKelasRombel(b.jenjang_kelas, grade, 'Semua')); };
-    const findNilai = (siswaId, kodeTp, sem) => state.data.nilai_tp.find(n => String(n.siswa_id).trim() === String(siswaId).trim() && String(n.kode_tp).trim() === String(kodeTp).trim() && (!sem || sem === 'Semua' || String(n.semester).trim() === String(sem).trim())) || {};
+
+    function renderAsesmenAwal() {
+      const siswaId = $('awalSiswa').value;
+      const sw = state.data.siswa.find(s => String(s.siswa_id) === String(siswaId)) || {};
+      const sem = $('awalSemester').value;
+      const grade = ( $('awalKelas').value && $('awalKelas').value !== 'Semua') ? $('awalKelas').value : parseKelasRombel(sw.kelas).grade;
+      const tps = getTpDipakai(sem, grade);
+
+      let belumTuntas = 0;
+      const rows = tps.map(tp => {
+        const a = findAwal(siswaId, tp.kode_tp, tp.semester);
+        const n = findNilai(siswaId, tp.kode_tp, tp.semester);
+        const skorAwal = hasNum(a.nilai_awal) ? Number(a.nilai_awal) : '';
+        const skorHarian = hasNum(n.nilai_harian) ? Number(n.nilai_harian) : null;
+
+        let badgeAwal = '<span class="badge">Belum Dipetakan</span>';
+        if (skorAwal !== '') {
+          if (skorAwal <= KKM_TUNTAS) {
+            belumTuntas++;
+            badgeAwal = '<span class="badge err">Belum Tuntas (Intervensi)</span>';
+          } else {
+            badgeAwal = '<span class="badge ok">Tuntas Awal</span>';
+          }
+        }
+
+        let progresText = '<span style="color:var(--muted);">Belum ada nilai harian</span>';
+        if (skorHarian !== null) {
+          progresText = skorHarian > KKM_TUNTAS
+            ? `<span class="badge ok">Tuntas (${skorHarian})</span>`
+            : `<span class="badge warn">Proses (${skorHarian})</span>`;
+        }
+
+        return `<tr data-kode="${tp.kode_tp}" data-mapel="${tp.mapel}" data-sem="${tp.semester}" data-sekolah="${sw.sekolah_id || activeSekolahId()}">
+          <td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td>
+          <td class="tbl-num"><input type="number" min="0" max="100" class="v-awal" value="${skorAwal}" /></td>
+          <td>${badgeAwal}</td>
+          <td>${progresText}</td>
+        </tr>`;
+      });
+
+      $('tblAsesmenAwal').innerHTML = rows.join('') || '<tr><td colspan="6">Pilih siswa &amp; aktifkan TP pada menu Data Mapel.</td></tr>';
+      $('awalSummaryBadge').textContent = `${belumTuntas} TP Belum Tuntas`;
+      $('awalSummaryBadge').className = belumTuntas > 0 ? 'badge warn' : 'badge ok';
+
+      const sk = getActiveSekolah();
+      const printRows = tps.map((tp, i) => {
+        const a = findAwal(siswaId, tp.kode_tp, tp.semester);
+        const n = findNilai(siswaId, tp.kode_tp, tp.semester);
+        const vAwal = hasNum(a.nilai_awal) ? Number(a.nilai_awal) : '-';
+        const vHar = hasNum(n.nilai_harian) ? Number(n.nilai_harian) : '-';
+        const status = vAwal === '-' ? 'Belum diuji' : (vAwal <= KKM_TUNTAS ? (vHar !== '-' && vHar > KKM_TUNTAS ? 'Terkejar (Tuntas)' : 'Perlu Intervensi') : 'Tuntas Awal');
+        return `<tr><td class="c">${i + 1}</td><td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td><td class="c">${vAwal}</td><td class="c">${vHar}</td><td class="c">${status}</td></tr>`;
+      }).join('');
+
+      $('awalPrintArea').innerHTML = `
+        <div class="rapor-sheet">
+          <div class="rapor-title">REKAP DIAGNOSTIK (ASESMEN AWAL)<br/>PEMETAAN CAPAIAN PEMBELAJARAN</div>
+          <table class="rapor-meta">
+            <tr><td class="lbl">Nama Murid</td><td class="sep">:</td><td class="val"><b>${sw.nama_siswa || '-'}</b></td><td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${resolveDisplayKelas(sw.kelas, $('awalKelas').value, $('awalRombel').value)}</td></tr>
+            <tr><td class="lbl">Sekolah</td><td class="sep">:</td><td class="val">${sk.nama_sekolah || '-'}</td><td class="lbl">Semester</td><td class="sep">:</td><td class="val">${sem}</td></tr>
+          </table>
+          <table class="rapor-tbl">
+            <thead><tr><th style="width:38px;">No</th><th style="width:125px;">Mapel</th><th style="width:72px;">Kode TP</th><th>Tujuan Pembelajaran</th><th style="width:65px;">Awal</th><th style="width:65px;">Harian</th><th style="width:115px;">Status</th></tr></thead>
+            <tbody>${printRows || '<tr><td colspan="7" class="c">Belum ada data.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+    }
 
     function renderNilaiTable() {
       const siswaId = $('nilSiswa').value;
@@ -764,17 +906,33 @@
       const sem = $('nilSemester').value;
       const lockSts = !$('unlockSts').checked;
       const lockAsas = !$('unlockAsas').checked;
+      const onlyBelum = $('onlyBelumTuntas').checked;
       const grade = sw ? parseKelasRombel(sw.kelas).grade : $('nilKelas').value;
-      const tps = getTpDipakai(sem, grade);
+      let tps = getTpDipakai(sem, grade);
+
+      if (onlyBelum) {
+        tps = tps.filter(tp => {
+          const a = findAwal(siswaId, tp.kode_tp, tp.semester);
+          return hasNum(a.nilai_awal) && Number(a.nilai_awal) <= KKM_TUNTAS;
+        });
+        $('nilaiTargetInfo').textContent = `Target TP: ${tps.length} belum tuntas (awal)`;
+      } else {
+        $('nilaiTargetInfo').textContent = `Target TP: ${tps.length} aktif`;
+      }
+
       $('tblNilai').innerHTML = tps.map(tp => {
         const n = findNilai(siswaId, tp.kode_tp, tp.semester);
+        const a = findAwal(siswaId, tp.kode_tp, tp.semester);
+        const statusAwal = hasNum(a.nilai_awal)
+          ? (Number(a.nilai_awal) <= KKM_TUNTAS ? `<span class="badge err">Awal ${a.nilai_awal}</span>` : `<span class="badge ok">Awal ${a.nilai_awal}</span>`)
+          : '<span class="badge">-</span>';
         return `<tr data-kode="${tp.kode_tp}" data-mapel="${tp.mapel}" data-sem="${tp.semester}" data-sekolah="${sw?.sekolah_id || activeSekolahId()}">
-          <td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td>
+          <td>${tp.mapel}</td><td>${tp.kode_tp}</td><td>${tp.deskripsi_tp}</td><td>${statusAwal}</td>
           <td class="tbl-num"><input type="number" min="0" max="100" class="v-h" value="${n.nilai_harian ?? ''}" /></td>
           <td class="tbl-num"><input type="number" min="0" max="100" class="v-sts" value="${n.nilai_sts ?? ''}" ${lockSts && hasNum(n.nilai_sts) ? 'disabled' : ''} /></td>
           <td class="tbl-num"><input type="number" min="0" max="100" class="v-asas" value="${n.nilai_asas ?? ''}" ${lockAsas && hasNum(n.nilai_asas) ? 'disabled' : ''} /></td>
         </tr>`;
-      }).join('') || '<tr><td colspan="6">Pilih siswa &amp; aktifkan TP pada menu Data Mapel.</td></tr>';
+      }).join('') || '<tr><td colspan="7">Tidak ada TP yang cocok dengan filter.</td></tr>';
     }
 
     function renderDiagnostik() {
@@ -790,10 +948,13 @@
         if (!mapelMap.has(tp.mapel)) mapelMap.set(tp.mapel, { mapel: tp.mapel, jml: 0, b1: 0, b2: 0, b3: 0, b4: 0, sum: 0, cnt: 0, tpRecords: [] });
         const m = mapelMap.get(tp.mapel); m.jml++;
         const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester);
+        const a = findAwal(sw.siswa_id, tp.kode_tp, tp.semester);
         if (hasNum(n.nilai_harian)) {
           const val = Number(n.nilai_harian); m.sum += val; m.cnt++; m.tpRecords.push({ val, desk: tp.deskripsi_tp });
           if (val <= 60) m.b1++; else if (val <= 70) m.b2++; else if (val <= 80) m.b3++; else m.b4++;
-          if (val <= 70) intervensi.push(`Ananda ${sw.nama_siswa || '-'} belum mampu ${bersihkanNarasi(tp.deskripsi_tp)} (${val}).`);
+          if (val <= KKM_TUNTAS) intervensi.push(`Ananda ${sw.nama_siswa || '-'} belum tuntas pada ${bersihkanNarasi(tp.deskripsi_tp)} (Harian: ${val}).`);
+        } else if (hasNum(a.nilai_awal) && Number(a.nilai_awal) <= KKM_TUNTAS) {
+          intervensi.push(`Ananda ${sw.nama_siswa || '-'} tercatat belum tuntas di Asesmen Awal (${a.nilai_awal}) untuk ${bersihkanNarasi(tp.deskripsi_tp)}, belum ada nilai harian.`);
         }
       });
 
@@ -810,7 +971,7 @@
 
       $('diagPrintArea').innerHTML = `
         <div class="rapor-sheet">
-          <div class="rapor-title">REKAP DIAGNOSTIK<br/>CAPAIAN PEMBELAJARAN</div>
+          <div class="rapor-title">REKAP HARIAN<br/>CAPAIAN PEMBELAJARAN</div>
           <table class="rapor-meta">
             <tr><td class="lbl">Nama Murid</td><td class="sep">:</td><td class="val"><b>${sw.nama_siswa || '-'}</b></td><td class="lbl">Kelas</td><td class="sep">:</td><td class="val">${resolveDisplayKelas(sw.kelas, gradeFilter, rombelFilter)}</td></tr>
             <tr><td class="lbl">NIS/NISN</td><td class="sep">:</td><td class="val">${sw.nis || '-'} / ${sw.nisn || '-'}</td><td class="lbl">Fase</td><td class="sep">:</td><td class="val">${faseKelas(grade)}</td></tr>
@@ -821,7 +982,7 @@
             <thead><tr><th rowspan="2" style="width:38px;">No</th><th rowspan="2" style="width:140px;">Muatan Pelajaran</th><th rowspan="2" style="width:52px;">Jml TP</th><th colspan="4">Sebaran Nilai</th><th rowspan="2" style="width:58px;">Rata-rata</th><th rowspan="2">Capaian Kompetensi</th></tr><tr><th style="width:46px;">&le;60</th><th style="width:46px;">61-70</th><th style="width:46px;">71-80</th><th style="width:46px;">&ge;81</th></tr></thead>
             <tbody>${rowsHtml || '<tr><td colspan="9" class="c">Belum ada data.</td></tr>'}</tbody>
           </table>
-          <div class="rapor-sec-hdr">Tindak Lanjut Personal (Nilai &le; 70)</div>
+          <div class="rapor-sec-hdr">Tindak Lanjut Personal (Belum Tuntas &le; 70)</div>
           <div class="rapor-sec-body">${intervensi.length ? intervensi.map(x => `<div>&bull; ${x}</div>`).join('') : 'Tidak ada TP yang memerlukan intervensi.'}</div>
           <table class="rapor-ttd"><tr><td style="width:50%;"></td><td style="width:50%;">${$('skTempatTgl').value || 'Tanah Merah, 18 Desember 2026'}<br/>Wali Kelas ${romawiKelas(grade)}</td></tr><tr><td class="space"></td><td class="space"></td></tr><tr><td></td><td><b><u>${sk.wali_kelas || '.........................'}</u></b><br/>NIP. ${$('skNipWali').value || '-'}</td></tr></table>
         </div>`;
@@ -889,7 +1050,7 @@
 
     document.querySelectorAll('.nav-btn[data-page]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
     document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.jump)));
-    $('btnMulaiInput').addEventListener('click', () => switchPage('nilai'));
+    $('btnMulaiInput').addEventListener('click', () => switchPage('diagnostik_awal'));
     $('btnQuickHelp').addEventListener('click', () => switchPage('panduan'));
 
     window.addEventListener('keydown', (e) => { if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'U') { $('apiUrlInput').value = getApiUrl(); $('gasModal').classList.remove('hidden'); } });
@@ -934,6 +1095,11 @@
     window.__delSiswa = async (id) => { state.data.siswa = state.data.siswa.filter(s => s.siswa_id !== id); renderAll(); if ($('autoSyncToggle').checked) enqueueSync(`del_siswa_${id}`, 'deleteSiswa', { siswa_id: id }, 200); else await deleteSiswaApi(id); toast('Siswa dihapus.'); };
 
     $('filterMapelKelas').addEventListener('change', renderMapelAktif);
+    $('chkMapelAll').addEventListener('change', (e) => {
+      document.querySelectorAll('.chk-mapel').forEach(chk => { chk.checked = e.target.checked; });
+      syncMapelCheckAllState();
+    });
+
     $('btnSaveMapelAktif').addEventListener('click', async () => {
       const sekolahId = activeSekolahId() || $('skId').value.trim() || state.session.user.sekolah_id;
       const kelasFilter = $('filterMapelKelas').value;
@@ -949,8 +1115,50 @@
       $(kelasId).addEventListener('change', () => { populateRombelSelect($(rombelId), $(kelasId).value, scopedSiswa('Semua', 'Semua')); fillSelect(siswaId, scopedSiswa($(kelasId).value, $(rombelId).value), 'siswa_id', 'nama_siswa'); renderFn(); });
       $(rombelId).addEventListener('change', () => { fillSelect(siswaId, scopedSiswa($(kelasId).value, $(rombelId).value), 'siswa_id', 'nama_siswa'); renderFn(); });
     }
+
+    wirePair('awalKelas', 'awalRombel', 'awalSiswa', renderAsesmenAwal);
+    ['awalSiswa', 'awalSemester'].forEach(id => $(id).addEventListener('change', renderAsesmenAwal));
+
+    const collectAwal = () => ({
+      siswaId: $('awalSiswa').value,
+      items: [...document.querySelectorAll('#tblAsesmenAwal tr[data-kode]')].map(tr => ({
+        sekolah_id: tr.dataset.sekolah || activeSekolahId(),
+        siswa_id: $('awalSiswa').value,
+        kode_tp: tr.dataset.kode,
+        mapel: tr.dataset.mapel,
+        semester: tr.dataset.sem,
+        nilai_awal: tr.querySelector('.v-awal').value
+      }))
+    });
+
+    function applyAwalToState(items) {
+      const list = state.data.asesmen_awal || (state.data.asesmen_awal = []);
+      items.forEach(it => {
+        const idx = list.findIndex(r => String(r.siswa_id) === String(it.siswa_id) && String(r.kode_tp) === String(it.kode_tp) && String(r.semester) === String(it.semester));
+        const row = { ...it, status_awal: hasNum(it.nilai_awal) ? (Number(it.nilai_awal) <= KKM_TUNTAS ? 'BELUM_TUNTAS' : 'TUNTAS') : '' };
+        if (idx >= 0) list[idx] = { ...list[idx], ...row }; else list.push(row);
+      });
+    }
+
+    $('tblAsesmenAwal').addEventListener('input', () => {
+      if (!$('autoSyncToggle').checked) return;
+      const p = collectAwal();
+      if (!p.siswaId || !p.items.length) return;
+      applyAwalToState(p.items);
+      enqueueSync(`awal_${p.siswaId}`, 'saveAsesmenAwalBatch', { items: p.items }, 1600);
+    });
+
+    $('btnSaveAwal').addEventListener('click', async () => {
+      const p = collectAwal();
+      if (!p.siswaId) return;
+      applyAwalToState(p.items);
+      await apiRequest('saveAsesmenAwalBatch', { items: p.items });
+      await syncFromServer();
+      toast(`Tersimpan ${p.items.length} pemetaan asesmen awal.`);
+    });
+
     wirePair('nilKelas', 'nilRombel', 'nilSiswa', renderNilaiTable);
-    ['nilSemester', 'unlockSts', 'unlockAsas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
+    ['nilSemester', 'unlockSts', 'unlockAsas', 'onlyBelumTuntas'].forEach(id => $(id).addEventListener('change', renderNilaiTable));
     $('nilSiswa').addEventListener('change', renderNilaiTable);
 
     const collectNilai = () => ({ siswaId: $('nilSiswa').value, items: [...document.querySelectorAll('#tblNilai tr[data-kode]')].map(tr => ({ sekolah_id: tr.dataset.sekolah || activeSekolahId(), siswa_id: $('nilSiswa').value, kode_tp: tr.dataset.kode, mapel: tr.dataset.mapel, semester: tr.dataset.sem, nilai_harian: tr.querySelector('.v-h').value, nilai_sts: tr.querySelector('.v-sts').value, nilai_asas: tr.querySelector('.v-asas').value })) });
