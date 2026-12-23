@@ -94,6 +94,9 @@ export const saveMapelAktifApi = (items) =>
 export const saveNilaiBatchApi = (items) =>
   apiRequest('saveNilaiBatch', { items });
 
+export const saveAsesmenAwalBatchApi = (items) =>
+  apiRequest('saveAsesmenAwalBatch', { items });
+
 export const listUsersApi = () => apiRequest('listUsers');
 export const upsertUserApi = (user) => apiRequest('upsertUser', { user });
 export const upsertBankMapelApi = (item) => apiRequest('upsertBankMapel', { item });
