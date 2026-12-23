@@ -31,6 +31,7 @@ export const LICENSE_CONFIG = Object.freeze({
   features: Object.freeze({
     autoSyncSheets: true,
     diagnosticExport: true,
+    initialDiagnostic: true,
     raportPrint: true,
     multiRombel: true
   })
