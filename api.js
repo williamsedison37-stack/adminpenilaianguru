@@ -70,6 +70,7 @@ export async function loginApi(username, password) {
   const session = {
     token: res.token,
     user: res.user,
+    license: res.license || null,
     expires_at: Date.now() + (res.expires_in || 28800) * 1000
   };
   saveSession(session);
@@ -88,11 +89,11 @@ export const upsertSiswaApi = (siswa) =>
 export const deleteSiswaApi = (siswa_id) =>
   apiRequest('deleteSiswa', { siswa_id });
 
-export const saveMapelAktifApi = (items) =>
-  apiRequest('saveMapelAktif', { items });
+export const saveMapelAktifApi = (items, meta = {}) =>
+  apiRequest('saveMapelAktif', { items, ...meta });
 
-export const saveNilaiBatchApi = (items) =>
-  apiRequest('saveNilaiBatch', { items });
+export const saveNilaiBatchApi = (items, opts = {}) =>
+  apiRequest('saveNilaiBatch', { items, ...opts });
 
 export const saveAsesmenAwalBatchApi = (items) =>
   apiRequest('saveAsesmenAwalBatch', { items });
@@ -101,3 +102,13 @@ export const listUsersApi = () => apiRequest('listUsers');
 export const upsertUserApi = (user) => apiRequest('upsertUser', { user });
 export const upsertBankMapelApi = (item) => apiRequest('upsertBankMapel', { item });
 export const deleteBankMapelApi = (bank_id) => apiRequest('deleteBankMapel', { bank_id });
+
+// Helper modul perencanaan (Ref_CP -> Kaldik -> Draft_TP_ATP -> Prota/Prosem)
+export const upsertRefCpApi = (item) => apiRequest('upsertRefCp', { item });
+export const syncRefCpFeedApi = (feed_url = '') => apiRequest('syncRefCpFeed', { feed_url });
+export const saveKaldikApi = (items, sekolah_id = '') => apiRequest('saveKaldik', { items, sekolah_id });
+export const generateDraftAtpApi = (payload) => apiRequest('generateDraftAtp', payload);
+export const updateDraftAtpStatusApi = (atp_id, status_review) =>
+  apiRequest('updateDraftAtpStatus', { atp_id, status_review });
+export const publishAtpToBankApi = (payload) => apiRequest('publishAtpToBank', payload);
+export const generateProtaProsemApi = (payload) => apiRequest('generateProtaProsem', payload);
