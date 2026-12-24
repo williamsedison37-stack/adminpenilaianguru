@@ -60,6 +60,10 @@ export function setApiUrl(url) {
   } catch (_) {}
 }
 
+export function resetApiUrl() {
+  setApiUrl('');
+}
+
 export function buildWhatsAppUrl(customText = '') {
   const msg = encodeURIComponent(customText || DEVELOPER_CONTACT.defaultSalesMessage);
   return `https://wa.me/${DEVELOPER_CONTACT.whatsappWaMe}?text=${msg}`;
