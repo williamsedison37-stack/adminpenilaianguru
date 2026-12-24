@@ -3,7 +3,13 @@ import { APP_CONFIG, getApiUrl } from './config.js';
 export function getSavedSession() {
   try {
     const raw = localStorage.getItem(APP_CONFIG.SESSION_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.expires_at && Date.now() > Number(parsed.expires_at)) {
+      localStorage.removeItem(APP_CONFIG.SESSION_STORAGE_KEY);
+      return null;
+    }
+    return parsed;
   } catch (_) {
     return null;
   }
@@ -60,18 +66,19 @@ export async function apiRequest(action, payload = {}, includeToken = true) {
   const session = getSavedSession();
   const token = includeToken ? (session?.token || '') : '';
   if (includeToken && !token) {
-    throw new Error('Sesi belum ada. Silakan login kembali.');
+    throw new Error('Sesi belum ada atau sudah berakhir. Silakan login kembali.');
   }
   return apiCall(apiUrl, action, payload, token);
 }
 
 export async function loginApi(username, password) {
   const res = await apiRequest('login', { username, password }, false);
+  const ttlSec = Number(res.expires_in || 28800);
   const session = {
     token: res.token,
     user: res.user,
     license: res.license || null,
-    expires_at: Date.now() + (res.expires_in || 28800) * 1000
+    expires_at: Date.now() + ttlSec * 1000
   };
   saveSession(session);
   return session;
@@ -106,7 +113,8 @@ export const deleteBankMapelApi = (bank_id) => apiRequest('deleteBankMapel', { b
 // Helper modul perencanaan (Ref_CP -> Kaldik -> Draft_TP_ATP -> Prota/Prosem)
 export const upsertRefCpApi = (item) => apiRequest('upsertRefCp', { item });
 export const syncRefCpFeedApi = (feed_url = '') => apiRequest('syncRefCpFeed', { feed_url });
-export const saveKaldikApi = (items, sekolah_id = '') => apiRequest('saveKaldik', { items, sekolah_id });
+export const saveKaldikApi = (items, sekolah_id = '', tahun_ajaran = '', semester = '') =>
+  apiRequest('saveKaldik', { items, sekolah_id, tahun_ajaran, semester });
 export const generateDraftAtpApi = (payload) => apiRequest('generateDraftAtp', payload);
 export const updateDraftAtpStatusApi = (atp_id, status_review) =>
   apiRequest('updateDraftAtpStatus', { atp_id, status_review });
