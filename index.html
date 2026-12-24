@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIPENILAI Sekolah Dasar</title>
+  <title></title>
   <style>
     :root {
       --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -115,12 +115,12 @@
     .toast { position: fixed; right: 18px; bottom: 18px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 150; max-width: 420px; }
 
     /* ===== KOP DOKUMEN PROTA / PROSEM & RAPOR ===== */
-    .doc-kop { text-align: center; margin-bottom: 14px; }
-    .doc-kop-title { margin: 0 0 6px; font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; text-align: center; }
-    .doc-kop-meta { margin: 0 auto; border-collapse: collapse; font-size: 10.5pt; text-align: left; }
-    .doc-kop-meta td { padding: 2px 6px; border: 0; vertical-align: top; }
-    .doc-kop-meta .k { font-weight: 700; white-space: nowrap; }
-    .doc-kop-meta .s { width: 10px; text-align: center; }
+    .doc-kop { text-align: left; margin-bottom: 12px; break-after: avoid; page-break-after: avoid; }
+    .doc-kop-title { margin: 0 0 10px; font-size: 14pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; text-align: center; }
+    .doc-kop-meta { margin: 0; border-collapse: collapse; font-size: 10.5pt; text-align: left; width: auto; }
+    .doc-kop-meta td { padding: 2px 6px 2px 0; border: 0; vertical-align: top; }
+    .doc-kop-meta .k { font-weight: 700; white-space: nowrap; width: 135px; }
+    .doc-kop-meta .s { width: 14px; text-align: center; white-space: nowrap; }
 
     .rapor-sheet { color: #000; font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.32; }
     .rapor-title { text-align: center; font-size: 14pt; font-weight: 700; letter-spacing: .3px; margin: 2px 0 14px; text-transform: uppercase; }
@@ -143,10 +143,11 @@
     /* Area cetak terpisah (tampil saat mode cetak Prota/Prosem aktif) */
     #protaProsemPrintHost { display: none; }
 
-    @page { size: A4 portrait; margin: 10mm 10mm 12mm 10mm; }
+    /* Margin 0 membantu menekan header/footer bawaan browser; padding dipindah ke host cetak */
+    @page { size: A4 portrait; margin: 0; }
     @media print {
       .sidebar, .topbar, .no-print, .toast, #loginView, .gas-modal-backdrop { display: none !important; }
-      body { background: #fff; color: #000; }
+      body { background: #fff; color: #000; margin: 0; padding: 10mm 10mm 12mm 10mm; }
       .app { display: block; }
       .main { padding: 0; max-width: none; margin: 0; }
       .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
@@ -155,11 +156,15 @@
       body.print-prosem-only .page { display: none !important; }
       body.print-prota-only #protaProsemPrintHost,
       body.print-prosem-only #protaProsemPrintHost .print-doc-prota { display: block !important; }
-      body.print-prosem-only #protaProsemPrintHost .print-doc-prosem { display: none !important; }
+      body.print-prota-only #protaProsemPrintHost .print-doc-prosem { display: none !important; }
 
       body.print-prosem-only #protaProsemPrintHost,
       body.print-prosem-only #protaProsemPrintHost .print-doc-prosem { display: block !important; }
       body.print-prosem-only #protaProsemPrintHost .print-doc-prota { display: none !important; }
+
+      .doc-kop { break-after: avoid; page-break-after: avoid; }
+      .print-doc-prota .rapor-tbl,
+      .print-doc-prosem .rapor-tbl { break-before: avoid; page-break-before: avoid; }
 
       .rapor-tbl { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
       .rapor-tbl th, .rapor-tbl td { border: 1px solid #000; padding: 4px 6px; word-break: break-word; }
@@ -216,7 +221,7 @@
     <div class="gas-modal">
       <h3 style="margin:0 0 6px;">Pilih Dokumen yang Ingin Dicetak</h3>
       <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">
-        Pilih salah satu dokumen di bawah. Pada dialog cetak browser, matikan <b>Header dan footer</b> agar judul/tanggal/URL bawaan browser tidak muncul.
+        Pilih salah satu dokumen di bawah. Jika tanggal/URL masih muncul di hasil cetak, matikan <b>Header dan footer</b> pada dialog cetak browser.
       </p>
       <div class="row-actions" style="flex-direction:column;align-items:stretch;">
         <button id="btnPrintChoiceProta" type="button" class="primary">📄 Cetak Program Tahunan (Prota)</button>
@@ -794,7 +799,6 @@
     }
     const formatKelasRombel = (g, r) => !g ? (r || 'Kelas 1') : (r ? `${g} ${r.toUpperCase()}` : `Kelas ${g}`);
     const romawiKelas = (g) => ({ '1': 'I (satu)', '2': 'II (dua)', '3': 'III (tiga)', '4': 'IV (empat)', '5': 'V (lima)', '6': 'VI (enam)' }[String(g)] || '-');
-    const faseKelas = (g) => Number(g) <= 2 ? 'A' : (Number(g) <= 4 ? 'B' : (Number(g) <= 6 ? 'C' : '-'));
 
     function resolveDisplayKelas(studentKelas, gradeFilter, rombelFilter) {
       const st = parseKelasRombel(studentKelas);
@@ -1053,16 +1057,15 @@
     function renderDiagnostik() {
       const sk = getActiveSekolah(), sw = state.data.siswa.find(s => String(s.siswa_id) === String($('diagSiswa').value)) || {};
       const gradeFilter = $('diagKelas').value, rombelFilter = $('diagRombel').value, grade = (gradeFilter && gradeFilter !== 'Semua') ? gradeFilter : parseKelasRombel(sw.kelas).grade, sem = $('diagSemester').value;
-      const tps = getTpDipakai(sem, grade), mapelMap = new Map(), intervensi = [];
+      const tps = getTpDipakai(sem, grade), mapelMap = new Map();
       tps.forEach(tp => {
         if (!mapelMap.has(tp.mapel)) mapelMap.set(tp.mapel, { mapel: tp.mapel, jml: 0, b1: 0, b2: 0, b3: 0, b4: 0, sum: 0, cnt: 0, tpRecords: [] });
         const m = mapelMap.get(tp.mapel); m.jml++;
-        const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester), a = findAwal(sw.siswa_id, tp.kode_tp, tp.semester);
+        const n = findNilai(sw.siswa_id, tp.kode_tp, tp.semester);
         if (hasNum(n.nilai_harian)) {
           const val = Number(n.nilai_harian); m.sum += val; m.cnt++; m.tpRecords.push({ val, desk: tp.deskripsi_tp });
           if (val <= 60) m.b1++; else if (val <= 70) m.b2++; else if (val <= 80) m.b3++; else m.b4++;
-          if (val <= KKM_TUNTAS) intervensi.push(`Ananda ${escHtml(sw.nama_siswa || '-')} belum tuntas pada ${escHtml(bersihkanNarasi(tp.deskripsi_tp))} (Harian: ${val}).`);
-        } else if (hasNum(a.nilai_awal) && Number(a.nilai_awal) <= KKM_TUNTAS) intervensi.push(`Ananda ${escHtml(sw.nama_siswa || '-')} tercatat belum tuntas di Asesmen Awal (${a.nilai_awal}).`);
+        }
       });
       const rowsHtml = [...mapelMap.values()].map((m, idx) => {
         const avg = m.cnt ? (m.sum / m.cnt).toFixed(1) : '-';
@@ -1095,7 +1098,7 @@
     function renderBank() { $('tblBank').innerHTML = state.data.bank_mapel.map(b => `<tr><td>${b.jenjang_kelas}</td><td>${b.mapel}</td><td>${b.semester}</td><td>${b.kode_tp}</td><td>${b.deskripsi_tp}</td><td><button class="danger" onclick="window.__delBank('${b.bank_id}')">Hapus</button></td></tr>`).join(''); }
     function renderUsers() { $('tblUsers').innerHTML = state.users.map(u => `<tr><td>${u.username}</td><td>${u.nama_guru}</td><td>${u.role}</td><td>${u.sekolah_id}</td><td>${u.kelas}</td><td>${u.status}</td></tr>`).join(''); }
 
-    /* ===== KOP PROTA & PROSEM (DARI DATA SEKOLAH) ===== */
+    /* ===== KOP PROTA & PROSEM (DARI DATA SEKOLAH, RATA KIRI) ===== */
     function buildDocKopHtml(jenis) {
       const sk = getActiveSekolah();
       const kelasDipilih = $('ppKelas')?.value || state.session?.user?.kelas || '-';
